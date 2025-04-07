@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3 uid="uid://cey4ds3g7osvi"]
+
+[ext_resource type="Theme" uid="uid://dxrsgk27njkyr" path="res://default_theme.tres" id="1_eh4eq"]
+[ext_resource type="Script" uid="uid://ispuputsuvbw" path="res://textChat/text_chat.gd" id="2_xhfnb"]
+
+[node name="textChat" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+theme = ExtResource("1_eh4eq")
+script = ExtResource("2_xhfnb")
+textSpeed = 40.0
+soundSpeed = 20.0
+
+[node name="transform" type="Node2D" parent="."]
+position = Vector2(256, 256)
+
+[node name="text" type="Label" parent="."]
+layout_mode = 0
+offset_left = 125.0
+offset_top = 87.0
+offset_right = 436.0
+offset_bottom = 442.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 48
+text = "It's a beautiful day outside...
+Birds are singing, flowers are blooming...
+die"
+autowrap_mode = 3

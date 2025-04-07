@@ -1,12 +1,12 @@
 shader_type canvas_item;
 
-uniform vec4 color : source_color = vec4(1.0);
-uniform float width : hint_range(0, 10) = 2.0;
-uniform int pattern : hint_range(0, 2) = 2; // diamond, circle, square
-uniform bool inside = false;
-uniform bool add_margins = false; // only useful when inside is false
+instance uniform vec4 color : source_color = vec4(1.0);
+instance uniform float width : hint_range(0, 10) = 1.0;
+instance uniform int pattern : hint_range(0, 2) = 2; // diamond, circle, square
+instance uniform bool inside = false;
+instance uniform bool add_margins = false; // only useful when inside is false
 
-uniform bool process = false;
+instance uniform bool process = false;
 
 void vertex() {
 	if (add_margins) {

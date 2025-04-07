@@ -1,8 +1,22 @@
 get more ideas from skimming through previous projects' sh**ty code
 and seeing repeating patterns
 
+TODO:
+update thingsToAddToTemplate accordingly 
+
+add soundmarker and default audio player
+update interacting and interactable areas
+
 DONE:
 
+add lerp parent position node
+add util
+add soundLayerNode
+add bookNode
+add textChat
+add brainstorm and gameoverview
+updated stat control node script
+add fonts folder
 interactingArea:
 	default behavior if parent doesn't have function
 interactableArea:
@@ -34,5 +48,3 @@ stat bar:
 stat label:
 	a label that takes in a stat node reference
 	timer
-
-TODO:

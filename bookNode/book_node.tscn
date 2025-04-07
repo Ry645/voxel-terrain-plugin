@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://s71ec4gjogrp"]
+
+[ext_resource type="Script" uid="uid://ecqccqvq6j2w" path="res://bookNode/book_node.gd" id="1_5v7pj"]
+[ext_resource type="PackedScene" uid="uid://rg60mjeongi5" path="res://advanceNode/advance_node.tscn" id="2_kaadp"]
+
+[node name="bookNode" type="Control" groups=["bookNode"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_5v7pj")
+
+[node name="advanceNode" parent="." instance=ExtResource("2_kaadp")]
