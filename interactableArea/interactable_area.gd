@@ -67,12 +67,12 @@ func canInteract(args:Array = []) -> bool:
 ## only works if shader is specific path, otherwise needs an override
 func showOutline():
 	if hoverShaderPath == "res://shaders/outline/outlineShader.tres":
-		user.material.set_instance_shader_parameter("process", true)
+		user.set_instance_shader_parameter("process", true)
 
 ## only works if shader is specific path, otherwise needs an override
 func hideOutline():
 	if hoverShaderPath == "res://shaders/outline/outlineShader.tres":
-		user.material.set_instance_shader_parameter("process", false)
+		user.set_instance_shader_parameter("process", false)
 
 
 func _testMethods():
