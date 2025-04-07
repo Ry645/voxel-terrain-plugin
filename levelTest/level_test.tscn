@@ -17,11 +17,10 @@ func _ready() -> void:
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jfky1"]
 size = Vector2(2048, 2048)
 
-[sub_resource type="GDScript" id="GDScript_t6p77"]
-script/source = "extends Node2D
+[sub_resource type="GDScript" id="GDScript_f1bkn"]
+script/source = "extends \"res://interactableArea/interactable_area.gd\"
 
-
-func interact(args:Array):
+func interact(args:Array = []):
 	for arg in args:
 		if arg is Player:
 			arg.health_stat.alter(-10)
@@ -54,11 +53,11 @@ region_rect = Rect2(0, 0, 2048, 2048)
 shape = SubResource("RectangleShape2D_jfky1")
 
 [node name="hurtNode" type="Node2D" parent="."]
-script = SubResource("GDScript_t6p77")
 
 [node name="interactableArea" parent="hurtNode" instance=ExtResource("3_y1fr2")]
 position = Vector2(233, -69)
-userIsParent = true
+script = SubResource("GDScript_f1bkn")
+hoverShaderPath = &"res://shaders/outline/outlineShader.tres"
 
 [node name="collisionShape2d" parent="hurtNode/interactableArea" index="0"]
 position = Vector2(86.5, -76.5)

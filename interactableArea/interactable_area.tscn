@@ -6,6 +6,7 @@
 
 [node name="interactableArea" type="Area2D"]
 script = ExtResource("1_uv6kx")
+hoverShaderPath = &""
 
 [node name="collisionShape2d" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_0is5g")

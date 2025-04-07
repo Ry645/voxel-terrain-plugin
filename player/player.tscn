@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://cx66jlichmx88"]
+[gd_scene load_steps=9 format=3 uid="uid://cx66jlichmx88"]
 
 [ext_resource type="Script" uid="uid://1417w17k6ekl" path="res://player/player.gd" id="1_57er1"]
 [ext_resource type="Texture2D" uid="uid://d1q7chmac1irc" path="res://1_assets/sprites/placeholder/player/player.png" id="2_toy7d"]
@@ -8,6 +8,14 @@
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5tdou"]
 size = Vector2(32, 32)
+
+[sub_resource type="GDScript" id="GDScript_qjkh3"]
+script/source = "extends \"res://interactingArea/interacting_area.gd\"
+
+func tryInteract(args:Array = []):
+	if storedArea != null:
+		storedArea.interact([get_parent()])
+"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_01grn"]
 size = Vector2(128, 128)
@@ -25,6 +33,7 @@ shape = SubResource("RectangleShape2D_5tdou")
 
 [node name="interactingArea" parent="." instance=ExtResource("3_ibmg4")]
 unique_name_in_owner = true
+script = SubResource("GDScript_qjkh3")
 
 [node name="collisionShape2d" parent="interactingArea" index="0"]
 shape = SubResource("RectangleShape2D_01grn")

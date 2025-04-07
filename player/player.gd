@@ -34,10 +34,6 @@ func inputProcess():
 	if Input.is_action_just_pressed("interact"):
 		interacting_area.tryInteract()
 
-func tryInteract():
-	if interacting_area.storedArea != null:
-		interacting_area.storedArea.interact([self])
-
 
 func _on_health_stat_reached_zero() -> void:
 	print("ow")
