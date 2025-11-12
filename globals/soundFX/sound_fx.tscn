@@ -1,8 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://i6ih6difrjd3"]
-
-[ext_resource type="Script" uid="uid://sxc83lepq62u" path="res://globals/soundFX/sound_fx.gd" id="1_qav0d"]
-
-[node name="soundFX" type="Node"]
-script = ExtResource("1_qav0d")
-
-[node name="sound1" type="AudioStreamPlayer" parent="."]

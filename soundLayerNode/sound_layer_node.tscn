@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://b7fgu6ndumhb8"]
-
-[ext_resource type="Script" uid="uid://deh2mof61egfd" path="res://soundLayerNode/sound_layer_node.gd" id="1_aecgv"]
-
-[node name="soundLayerNode" type="Node"]
-script = ExtResource("1_aecgv")

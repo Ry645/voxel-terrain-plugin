@@ -1,7 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://dabqxjkfd2dcr"]
-
-[ext_resource type="Script" uid="uid://ckmkvwqkho3v4" path="res://statNodes/gameTimer/game_timer.gd" id="1_0jtyb"]
-
-[node name="gameTimer" type="Node"]
-script = ExtResource("1_0jtyb")
-currentVal = 0.0

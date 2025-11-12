@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://b4chwmlka6sq0"]
-
-[ext_resource type="Script" uid="uid://cicu6i3bxkil7" path="res://statNodes/statNode/stat_node.gd" id="1_vk7sx"]
-
-[node name="statNode" type="Node"]
-script = ExtResource("1_vk7sx")
