@@ -1,0 +1,3 @@
+[gd_scene format=3 uid="uid://dm70jsut116vi"]
+
+[node name="VoxelSaveLoad" type="Node3D"]

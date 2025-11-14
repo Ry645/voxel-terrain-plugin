@@ -1,3 +1,38 @@
-[gd_scene format=3 uid="uid://b7xdvgg2tj5mq"]
+[gd_scene load_steps=8 format=3 uid="uid://b7xdvgg2tj5mq"]
+
+[ext_resource type="Script" uid="uid://8t6p6kvfth05" path="res://1_demo/MainScene/updated_freelook.gd" id="1_amiyl"]
+[ext_resource type="PackedScene" uid="uid://b6hxt8m23g0aj" path="res://VoxelMap/voxel_map.tscn" id="1_ceanl"]
+[ext_resource type="PackedScene" uid="uid://spfmadngkpa0" path="res://TerrainGenerator/terrain_generator.tscn" id="2_fr5cj"]
+[ext_resource type="PackedScene" uid="uid://dm70jsut116vi" path="res://VoxelSaveLoad/voxel_save_load.tscn" id="3_amiyl"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_amiyl"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_6v8f4"]
+sky_material = SubResource("ProceduralSkyMaterial_amiyl")
+
+[sub_resource type="Environment" id="Environment_35de3"]
+background_mode = 2
+sky = SubResource("Sky_6v8f4")
+tonemap_mode = 2
 
 [node name="MainScene" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_35de3")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(-0.65471256, -0.4879314, 0.5772993, 0, 0.7637467, 0.6455161, -0.755878, 0.4226275, -0.5000346, 4.987125, 5.576431, -4.319657)
+current = true
+script = ExtResource("1_amiyl")
+
+[node name="VoxelMap" parent="." instance=ExtResource("1_ceanl")]
+
+[node name="TerrainGenerator" parent="VoxelMap" instance=ExtResource("2_fr5cj")]
+
+[node name="VoxelSaveLoad" parent="VoxelMap" instance=ExtResource("3_amiyl")]

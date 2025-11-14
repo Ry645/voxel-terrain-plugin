@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3 uid="uid://b6hxt8m23g0aj"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_mcu5o"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mcu5o"]
+albedo_color = Color(0.080566406, 0.859375, 0.3665352, 1)
+
+[node name="VoxelMap" type="Node3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_mcu5o")
+surface_material_override/0 = SubResource("StandardMaterial3D_mcu5o")
