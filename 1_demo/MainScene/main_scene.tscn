@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://8t6p6kvfth05" path="res://1_demo/MainScene/updated_freelook.gd" id="1_amiyl"]
 [ext_resource type="PackedScene" uid="uid://b6hxt8m23g0aj" path="res://VoxelMap/voxel_map.tscn" id="1_ceanl"]
-[ext_resource type="PackedScene" uid="uid://spfmadngkpa0" path="res://TerrainGenerator/terrain_generator.tscn" id="2_fr5cj"]
+[ext_resource type="PackedScene" uid="uid://spfmadngkpa0" path="res://VoxelTerrainGenerator/voxel_terrain_generator.tscn" id="2_fr5cj"]
 [ext_resource type="PackedScene" uid="uid://dm70jsut116vi" path="res://VoxelSaveLoad/voxel_save_load.tscn" id="3_amiyl"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_amiyl"]

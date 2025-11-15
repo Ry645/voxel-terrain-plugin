@@ -1,0 +1,11 @@
+watch this playlist: https://www.youtube.com/watch?v=ItAvgeKB0Kk&list=PLMQtM2GgbPEX9crSFTrNdChh7pzwCGM8c&index=7
+	basics of voxel rendering
+look at this as well: https://minecraft.fandom.com/wiki/Chunk_format
+	how minecraft chunks are stored as NBTs
+
+store block data as Godot Resources: Collectible, Block, Item
+	load it statically from a csv file exported from a google spreadsheet
+	inherit from each resource to add any extraneous stuff, without editing the main resource file
+
+see this later: https://docs.godotengine.org/en/stable/tutorials/plugins/editor/making_plugins.html
+	plugin creation in godot

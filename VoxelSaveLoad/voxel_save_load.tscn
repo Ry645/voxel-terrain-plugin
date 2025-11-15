@@ -1,3 +1,6 @@
-[gd_scene format=3 uid="uid://dm70jsut116vi"]
+[gd_scene load_steps=2 format=3 uid="uid://dm70jsut116vi"]
+
+[ext_resource type="Script" uid="uid://c53fax5cso0c7" path="res://VoxelSaveLoad/voxel_save_load.gd" id="1_mpye8"]
 
 [node name="VoxelSaveLoad" type="Node3D"]
+script = ExtResource("1_mpye8")

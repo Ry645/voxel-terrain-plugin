@@ -1,0 +1,3 @@
+Adds VoxelMap, TerrainGenerator, and VoxelSaveLoad types.
+VoxelMap nodes render, handle collisions, and assign metadata to voxels in the voxel grid. Each Voxel is rendered as a 1x1x1 meter cube, meshed in 32x32x32 chunks.
+TerrainGenerator nodes generate voxel chunks in a terrain-like distribution, using various noise maps for random-yet-believable terrain. 
