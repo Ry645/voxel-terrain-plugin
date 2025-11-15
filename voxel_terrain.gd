@@ -2,21 +2,14 @@
 extends EditorPlugin
 
 
-func _enable_plugin() -> void:
-	# Add autoloads here.
-	pass
-
-
-func _disable_plugin() -> void:
-	# Remove autoloads here.
-	pass
-
-
 func _enter_tree() -> void:
 	# Initialization of the plugin goes here.
-	pass
+	add_custom_type("VoxelMap", "Node3D", preload("VoxelMap/voxel_map.gd"), preload("VoxelMap/jihubjvn.svg"))
+	add_custom_type("VoxelTerrainGenerator", "Node3D", preload("VoxelTerrainGenerator/voxel_terrain_generator.gd"), preload("VoxelMap/jihubjvn.svg"))
+	add_custom_type("VoxelSaveLoad", "Node3D", preload("VoxelSaveLoad/voxel_save_load.gd"), preload("VoxelMap/jihubjvn.svg"))
 
 
 func _exit_tree() -> void:
 	# Clean-up of the plugin goes here.
-	pass
+	for type in ["VoxelMap", "VoxelTerrainGenerator", "VoxelSaveLoad"]:
+		remove_custom_type(type)
