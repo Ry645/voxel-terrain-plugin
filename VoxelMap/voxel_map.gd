@@ -2,7 +2,7 @@ extends Node3D
 
 var _map_size:Vector3 = Vector3(32, 32, 32)
 var _cut_off:float = -0.75
-var _terrain_scale:float = 1.0
+var _terrain_zoom:float = 1.0
 var _voxel_multi_mesh_instance:MultiMeshInstance3D
 var _voxel_position_data:Array[Vector3] = []
 
@@ -31,7 +31,7 @@ func _generate_terrain():
 	for x in range(_map_size.x):
 		for z in range(_map_size.z):
 			for y in range(_map_size.y):
-				var rand = noise.get_noise_3d(x / _terrain_scale, y / _terrain_scale, z / _terrain_scale)
+				var rand = noise.get_noise_3d(x * _terrain_zoom, y * _terrain_zoom, z * _terrain_zoom)
 				if rand < _cut_off:
 					_voxel_position_data.append(Vector3(x, y, z))
 	
@@ -44,8 +44,13 @@ func _generate_terrain():
 ## regenerates the terrain,
 ## cleaning up all existing voxels and adding in new ones.
 func regenerate_terrain():
-	_voxel_multi_mesh_instance.multimesh.instance_count = 0
+	_remove_terrain()
 	_generate_terrain()
+
+## removes all voxel terrain.
+func _remove_terrain():
+	_voxel_multi_mesh_instance.multimesh.instance_count = 0
+	_voxel_position_data.clear()
 
 ## sets the cut off value for world generation.
 ## this value determines the thickness of the voxels present in the terrain.
@@ -59,8 +64,9 @@ func set_cut_off(cut_off:float) -> void:
 func set_map_size(map_size:Vector3) -> void:
 	_map_size = map_size.max(Vector3.ZERO)
 
-## sets the scale of the world terrain.
+## sets the zoom amount of the world terrain.
 ## this value determines how large a voxel is in relation to the noise map it generates from.
-## terrain_scale should be between 0 and infinity, but doesn't clamp it.
-func set_terrain_scale(terrain_scale:float):
-	_terrain_scale = terrain_scale
+## ie, a higher zoom value means the surrounding world looks larger and has more detail.
+## terrain_zoom should be between 0 and infinity. not clamped tho.
+func set_terrain_zoom(terrain_zoom:float):
+	_terrain_zoom = terrain_zoom
