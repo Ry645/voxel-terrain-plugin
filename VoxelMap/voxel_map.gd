@@ -2,6 +2,7 @@ extends Node3D
 
 var _map_size:Vector3 = Vector3(32, 32, 32)
 var _cut_off:float = -0.75
+var _terrain_scale:float = 1.0
 var _voxel_multi_mesh_instance:MultiMeshInstance3D
 var _voxel_position_data:Array[Vector3] = []
 
@@ -26,13 +27,15 @@ func _init_multi_mesh():
 func _generate_terrain():
 	var noise = FastNoiseLite.new()
 	
+	# adds the positions to the _voxel_position_data array
 	for x in range(_map_size.x):
 		for z in range(_map_size.z):
 			for y in range(_map_size.y):
-				var rand = noise.get_noise_3d(x, y, z)
+				var rand = noise.get_noise_3d(x / _terrain_scale, y / _terrain_scale, z / _terrain_scale)
 				if rand < _cut_off:
 					_voxel_position_data.append(Vector3(x, y, z))
 	
+	# inserts _voxel_position_data array data into multimesh instance
 	_voxel_multi_mesh_instance.multimesh.instance_count = _voxel_position_data.size()
 	print(_voxel_multi_mesh_instance.multimesh.instance_count)
 	for i in range(_voxel_multi_mesh_instance.multimesh.instance_count):
@@ -44,14 +47,20 @@ func regenerate_terrain():
 	_voxel_multi_mesh_instance.multimesh.instance_count = 0
 	_generate_terrain()
 
-## sets _cut_off value for world generation.
-## this value determines the thickness of the voxels present in the terrain
+## sets the cut off value for world generation.
+## this value determines the thickness of the voxels present in the terrain.
 ## clamps between -1.0 and 1.0.
 func set_cut_off(cut_off:float) -> void:
 	_cut_off = clampf(cut_off, -1.0, 1.0)
 
-## sets _map_size value for world generation.
+## sets the total size of the world for generation of voxels.
 ## this is the bounding box for the creation of terrain.
 ## clamps between Vector3.ZERO and infinity.
 func set_map_size(map_size:Vector3) -> void:
 	_map_size = map_size.max(Vector3.ZERO)
+
+## sets the scale of the world terrain.
+## this value determines how large a voxel is in relation to the noise map it generates from.
+## terrain_scale should be between 0 and infinity, but doesn't clamp it.
+func set_terrain_scale(terrain_scale:float):
+	_terrain_scale = terrain_scale
