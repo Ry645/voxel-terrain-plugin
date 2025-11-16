@@ -82,7 +82,16 @@ layout_mode = 2
 text = "Cut Off"
 
 [node name="TextEdit" parent="WorldParams/CutOff" index="1"]
-text = "-0.5"
+text = "-0.2"
+
+[node name="TerrainScale" parent="WorldParams" instance=ExtResource("6_35de3")]
+layout_mode = 2
+
+[node name="Label" parent="WorldParams/TerrainScale" index="0"]
+text = "Scale"
+
+[node name="TextEdit" parent="WorldParams/TerrainScale" index="1"]
+text = "1.0"
 
 [node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("MultiMesh_35de3")
@@ -90,6 +99,8 @@ multimesh = SubResource("MultiMesh_35de3")
 [connection signal="pressed" from="GenerateButton" to="." method="_on_generate_button_pressed"]
 [connection signal="text_changed" from="WorldParams/Size/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["map_size"]]
 [connection signal="text_changed" from="WorldParams/CutOff/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["cut_off"]]
+[connection signal="text_changed" from="WorldParams/TerrainScale/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["terrain_scale"]]
 
 [editable path="WorldParams/Size"]
 [editable path="WorldParams/CutOff"]
+[editable path="WorldParams/TerrainScale"]
