@@ -1,8 +1,12 @@
 ## FOR TESTING ONLY
+@tool
 extends Node3D
+
+@export_tool_button("Generate") var regenerate_action:Callable = _on_generate_button_pressed
 
 
 func _on_generate_button_pressed() -> void:
+	print("pootis")
 	regenerate_terrain()
 
 func regenerate_terrain():

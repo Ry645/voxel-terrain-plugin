@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bcwmitno35muc" path="res://1_demo/MainScene/main_scene.gd" id="1_6v8f4"]
 [ext_resource type="Script" uid="uid://8t6p6kvfth05" path="res://1_demo/MainScene/updated_freelook.gd" id="1_amiyl"]
-[ext_resource type="Script" uid="uid://j6t4388prhmf" path="res://addons/voxel_terrain/VoxelMap/voxel_map.gd" id="2_amiyl"]
 [ext_resource type="Script" uid="uid://brcujjhtsux4t" path="res://addons/voxel_terrain/VoxelTerrainGenerator/voxel_terrain_generator.gd" id="3_6v8f4"]
+[ext_resource type="Script" uid="uid://bviojwcme8tnk" path="res://1_demo/MainScene/voxel_map_test.gd" id="3_35de3"]
 [ext_resource type="Script" uid="uid://c53fax5cso0c7" path="res://addons/voxel_terrain/VoxelSaveLoad/voxel_save_load.gd" id="4_35de3"]
 [ext_resource type="PackedScene" uid="uid://nrlphhu4bxps" path="res://1_demo/MainScene/worldParam.tscn" id="6_35de3"]
 
@@ -35,7 +35,8 @@ current = true
 script = ExtResource("1_amiyl")
 
 [node name="VoxelMap" type="Node3D" parent="."]
-script = ExtResource("2_amiyl")
+script = ExtResource("3_35de3")
+random_threshold = 0.1
 metadata/_custom_type_script = "uid://j6t4388prhmf"
 
 [node name="VoxelTerrainGenerator" type="Node3D" parent="."]
@@ -70,7 +71,7 @@ layout_mode = 2
 text = "Random Threshold"
 
 [node name="TextEdit" parent="WorldParams/RandomThreshold" index="1"]
-text = "0.5"
+text = "0.1"
 
 [connection signal="pressed" from="GenerateButton" to="." method="_on_generate_button_pressed"]
 
