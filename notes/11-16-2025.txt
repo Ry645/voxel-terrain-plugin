@@ -1,3 +1,5 @@
 When using tool script functionality for testing scenes, NEVER edit the main script.
 	Instead, it's a much better idea to extend the script into an inherited one, and adding the @tool there.
 	Gives much less of a chance for things to break, and has some extra functionality along with it.
+
+TODO: make/find and implement a noise visualizer in godot

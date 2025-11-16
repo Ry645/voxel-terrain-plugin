@@ -6,6 +6,7 @@ extends Node3D
 @export var map_size:int = 128
 @export_range(-1.0, 1.0) var cut_off:float = -0.2
 @export var terrain_zoom:float = 1.0
+@export var colors:Array[Color] = [Color(0.080566406, 0.859375, 0.3665352, 1)]
 
 func _ready() -> void:
 	$WorldParams/Size/TextEdit.text = str(map_size)
@@ -21,6 +22,8 @@ func regenerate_terrain():
 	$VoxelMap.set_map_size(Vector3(map_size, map_size, map_size))
 	$VoxelMap.set_cut_off(cut_off)
 	$VoxelMap.set_terrain_zoom(terrain_zoom)
+	$VoxelMap.set_colors(colors)
+	
 	$VoxelMap.regenerate_terrain()
 
 
