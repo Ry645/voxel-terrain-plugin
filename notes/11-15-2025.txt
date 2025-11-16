@@ -1,0 +1,3 @@
+always save a branch as a scene if you want to duplicate it,
+	even if it's just for testing/demos.
+	makes editing much easier

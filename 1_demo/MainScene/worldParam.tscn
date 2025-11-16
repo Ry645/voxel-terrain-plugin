@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://nrlphhu4bxps"]
+
+[node name="Size" type="HBoxContainer"]
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+text = "World Size"
+
+[node name="TextEdit" type="LineEdit" parent="."]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "32"
+caret_blink = true

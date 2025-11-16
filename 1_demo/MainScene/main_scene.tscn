@@ -1,9 +1,11 @@
-[gd_scene load_steps=8 format=3 uid="uid://b7xdvgg2tj5mq"]
+[gd_scene load_steps=10 format=3 uid="uid://b7xdvgg2tj5mq"]
 
+[ext_resource type="Script" uid="uid://bcwmitno35muc" path="res://1_demo/MainScene/main_scene.gd" id="1_6v8f4"]
 [ext_resource type="Script" uid="uid://8t6p6kvfth05" path="res://1_demo/MainScene/updated_freelook.gd" id="1_amiyl"]
-[ext_resource type="PackedScene" uid="uid://b6hxt8m23g0aj" path="res://VoxelMap/voxel_map.tscn" id="1_ceanl"]
-[ext_resource type="PackedScene" uid="uid://spfmadngkpa0" path="res://VoxelTerrainGenerator/voxel_terrain_generator.tscn" id="2_fr5cj"]
-[ext_resource type="PackedScene" uid="uid://dm70jsut116vi" path="res://VoxelSaveLoad/voxel_save_load.tscn" id="3_amiyl"]
+[ext_resource type="Script" uid="uid://j6t4388prhmf" path="res://addons/voxel_terrain/VoxelMap/voxel_map.gd" id="2_amiyl"]
+[ext_resource type="Script" uid="uid://brcujjhtsux4t" path="res://addons/voxel_terrain/VoxelTerrainGenerator/voxel_terrain_generator.gd" id="3_6v8f4"]
+[ext_resource type="Script" uid="uid://c53fax5cso0c7" path="res://addons/voxel_terrain/VoxelSaveLoad/voxel_save_load.gd" id="4_35de3"]
+[ext_resource type="PackedScene" uid="uid://nrlphhu4bxps" path="res://1_demo/MainScene/worldParam.tscn" id="6_35de3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_amiyl"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -18,6 +20,7 @@ sky = SubResource("Sky_6v8f4")
 tonemap_mode = 2
 
 [node name="MainScene" type="Node3D"]
+script = ExtResource("1_6v8f4")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_35de3")
@@ -27,12 +30,49 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 shadow_enabled = true
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(-0.65471256, -0.4879314, 0.5772993, 0, 0.7637467, 0.6455161, -0.755878, 0.4226275, -0.5000346, 4.987125, 5.576431, -4.319657)
+transform = Transform3D(-0.71217036, 0.3863291, -0.5861426, 0, 0.83495307, 0.55032116, 0.70200664, 0.3919224, -0.5946288, -15.5428, 36.079643, -13.932764)
 current = true
 script = ExtResource("1_amiyl")
 
-[node name="VoxelMap" parent="." instance=ExtResource("1_ceanl")]
+[node name="VoxelMap" type="Node3D" parent="."]
+script = ExtResource("2_amiyl")
+metadata/_custom_type_script = "uid://j6t4388prhmf"
 
-[node name="TerrainGenerator" parent="VoxelMap" instance=ExtResource("2_fr5cj")]
+[node name="VoxelTerrainGenerator" type="Node3D" parent="."]
+script = ExtResource("3_6v8f4")
+metadata/_custom_type_script = "uid://brcujjhtsux4t"
 
-[node name="VoxelSaveLoad" parent="VoxelMap" instance=ExtResource("3_amiyl")]
+[node name="VoxelSaveLoad" type="Node3D" parent="."]
+script = ExtResource("4_35de3")
+metadata/_custom_type_script = "uid://c53fax5cso0c7"
+
+[node name="GenerateButton" type="Button" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 361.0
+offset_bottom = 120.0
+theme_override_font_sizes/font_size = 32
+text = "Generate Terrain"
+
+[node name="WorldParams" type="VBoxContainer" parent="."]
+offset_left = 20.0
+offset_top = 140.0
+offset_right = 361.0
+offset_bottom = 240.0
+
+[node name="Size" parent="WorldParams" instance=ExtResource("6_35de3")]
+layout_mode = 2
+
+[node name="RandomThreshold" parent="WorldParams" instance=ExtResource("6_35de3")]
+layout_mode = 2
+
+[node name="Label" parent="WorldParams/RandomThreshold" index="0"]
+text = "Random Threshold"
+
+[node name="TextEdit" parent="WorldParams/RandomThreshold" index="1"]
+text = "0.5"
+
+[connection signal="pressed" from="GenerateButton" to="." method="_on_generate_button_pressed"]
+
+[editable path="WorldParams/Size"]
+[editable path="WorldParams/RandomThreshold"]
