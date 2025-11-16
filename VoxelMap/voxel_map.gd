@@ -2,21 +2,27 @@ extends Node3D
 
 var _map_size:Vector3 = Vector3(32, 32, 32)
 var _cut_off:float = -0.75
-var _starter_cube:CSGBox3D
+var _voxel_multi_mesh_instance:MultiMeshInstance3D
+var _voxel_position_data:Array[Vector3] = []
 
 func _ready() -> void:
-	_init_starter_cube()
+	_init_multi_mesh()
 	_generate_terrain()
 
-## initializes the starter cube to duplicate for voxel creation.
+## initializes the multi mesh instance 3d for placement of voxels.
 ## TODO: change to an ArrayMesh
-func _init_starter_cube():
-	_starter_cube = CSGBox3D.new()
-	_starter_cube.material = StandardMaterial3D.new()
-	_starter_cube.material.albedo_color = Color(0.080566406, 0.859375, 0.3665352, 1)
+func _init_multi_mesh():
+	_voxel_multi_mesh_instance = MultiMeshInstance3D.new()
+	_voxel_multi_mesh_instance.multimesh = MultiMesh.new()
+	_voxel_multi_mesh_instance.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_voxel_multi_mesh_instance.multimesh.mesh = BoxMesh.new()
+	_voxel_multi_mesh_instance.multimesh.mesh.material = StandardMaterial3D.new()
+	_voxel_multi_mesh_instance.multimesh.mesh.material.albedo_color = Color(0.080566406, 0.859375, 0.3665352, 1)
+	
+	add_child(_voxel_multi_mesh_instance)
 
 ## TODO: refactor to VoxelTerrainGenerator
-## generates the terrain, forgoing freeing of previous voxels.
+## generates the terrain, forgoing freeing of existing voxels.
 func _generate_terrain():
 	var noise = FastNoiseLite.new()
 	
@@ -25,15 +31,17 @@ func _generate_terrain():
 			for y in range(_map_size.y):
 				var rand = noise.get_noise_3d(x, y, z)
 				if rand < _cut_off:
-					var new_cube = _starter_cube.duplicate()
-					new_cube.position = Vector3(x, y, z)
-					add_child(new_cube)
+					_voxel_position_data.append(Vector3(x, y, z))
+	
+	_voxel_multi_mesh_instance.multimesh.instance_count = _voxel_position_data.size()
+	print(_voxel_multi_mesh_instance.multimesh.instance_count)
+	for i in range(_voxel_multi_mesh_instance.multimesh.instance_count):
+		_voxel_multi_mesh_instance.multimesh.set_instance_transform(i, Transform3D(Basis(), _voxel_position_data[i]))
 
 ## regenerates the terrain,
-## cleaning up all previous voxels and adding in new ones.
+## cleaning up all existing voxels and adding in new ones.
 func regenerate_terrain():
-	for child in get_children():
-		child.queue_free()
+	_voxel_multi_mesh_instance.multimesh.instance_count = 0
 	_generate_terrain()
 
 ## sets _cut_off value for world generation.
