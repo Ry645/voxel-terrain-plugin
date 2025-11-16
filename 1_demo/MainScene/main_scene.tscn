@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://b7xdvgg2tj5mq"]
+[gd_scene load_steps=13 format=3 uid="uid://b7xdvgg2tj5mq"]
 
 [ext_resource type="Script" uid="uid://bcwmitno35muc" path="res://1_demo/MainScene/main_scene.gd" id="1_6v8f4"]
 [ext_resource type="Script" uid="uid://8t6p6kvfth05" path="res://1_demo/MainScene/updated_freelook.gd" id="1_amiyl"]
@@ -19,7 +19,10 @@ background_mode = 2
 sky = SubResource("Sky_6v8f4")
 tonemap_mode = 2
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_35de3"]
+
 [sub_resource type="BoxMesh" id="BoxMesh_35de3"]
+material = SubResource("StandardMaterial3D_35de3")
 
 [sub_resource type="MultiMesh" id="MultiMesh_35de3"]
 transform_format = 1
@@ -69,19 +72,24 @@ offset_bottom = 240.0
 [node name="Size" parent="WorldParams" instance=ExtResource("6_35de3")]
 layout_mode = 2
 
-[node name="RandomThreshold" parent="WorldParams" instance=ExtResource("6_35de3")]
+[node name="TextEdit" parent="WorldParams/Size" index="1"]
+text = "128"
+
+[node name="CutOff" parent="WorldParams" instance=ExtResource("6_35de3")]
 layout_mode = 2
 
-[node name="Label" parent="WorldParams/RandomThreshold" index="0"]
-text = "Random Threshold"
+[node name="Label" parent="WorldParams/CutOff" index="0"]
+text = "Cut Off"
 
-[node name="TextEdit" parent="WorldParams/RandomThreshold" index="1"]
-text = "-0.75"
+[node name="TextEdit" parent="WorldParams/CutOff" index="1"]
+text = "-0.5"
 
 [node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("MultiMesh_35de3")
 
 [connection signal="pressed" from="GenerateButton" to="." method="_on_generate_button_pressed"]
+[connection signal="text_changed" from="WorldParams/Size/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["map_size"]]
+[connection signal="text_changed" from="WorldParams/CutOff/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["cut_off"]]
 
 [editable path="WorldParams/Size"]
-[editable path="WorldParams/RandomThreshold"]
+[editable path="WorldParams/CutOff"]
