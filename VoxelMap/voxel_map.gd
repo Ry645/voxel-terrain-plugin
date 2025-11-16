@@ -3,6 +3,7 @@ extends Node3D
 var _map_size:Vector3 = Vector3(32, 32, 32)
 var _cut_off:float = -0.75
 var _terrain_zoom:float = 1.0
+var _colors:Array[Color] = []
 var _voxel_multi_mesh_instance:MultiMeshInstance3D
 var _voxel_position_data:Array[Vector3] = []
 
@@ -18,7 +19,11 @@ func _init_multi_mesh():
 	_voxel_multi_mesh_instance.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	_voxel_multi_mesh_instance.multimesh.mesh = BoxMesh.new()
 	_voxel_multi_mesh_instance.multimesh.mesh.material = StandardMaterial3D.new()
-	_voxel_multi_mesh_instance.multimesh.mesh.material.albedo_color = Color(0.080566406, 0.859375, 0.3665352, 1)
+	
+	# colors
+	_voxel_multi_mesh_instance.multimesh.use_colors = true
+	#_voxel_multi_mesh_instance.multimesh.mesh.material.albedo_color = Color(0.080566406, 0.859375, 0.3665352, 1)
+	_voxel_multi_mesh_instance.multimesh.mesh.material.vertex_color_use_as_albedo = true
 	
 	add_child(_voxel_multi_mesh_instance)
 
@@ -40,6 +45,15 @@ func _generate_terrain():
 	print(_voxel_multi_mesh_instance.multimesh.instance_count)
 	for i in range(_voxel_multi_mesh_instance.multimesh.instance_count):
 		_voxel_multi_mesh_instance.multimesh.set_instance_transform(i, Transform3D(Basis(), _voxel_position_data[i]))
+		
+		## TEST
+		_stupid_test_colors(i)
+
+func _stupid_test_colors(i):
+	if _voxel_position_data[i].y >= _map_size.y - 4:
+		_voxel_multi_mesh_instance.multimesh.set_instance_color(i, _colors[0])
+	else:
+		_voxel_multi_mesh_instance.multimesh.set_instance_color(i, _colors[1])
 
 ## regenerates the terrain,
 ## cleaning up all existing voxels and adding in new ones.
@@ -70,3 +84,8 @@ func set_map_size(map_size:Vector3) -> void:
 ## terrain_zoom should be between 0 and infinity. not clamped tho.
 func set_terrain_zoom(terrain_zoom:float):
 	_terrain_zoom = terrain_zoom
+
+## sets the possible colors this voxel map can use.
+## TODO: currently determined by height, but subject to customization in the future 
+func set_colors(colors:Array[Color]):
+	_colors = colors
