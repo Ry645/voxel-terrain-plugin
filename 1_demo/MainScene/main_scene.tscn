@@ -32,7 +32,7 @@ mesh = SubResource("BoxMesh_35de3")
 
 [node name="MainScene" type="Node3D"]
 script = ExtResource("1_6v8f4")
-colors = Array[Color]([Color(0.080566406, 0.859375, 0.3665352, 1), Color(0.29, 0.27762666, 0.2668, 1)])
+colors = Array[Color]([Color(0.028799996, 0.36, 0.06744005, 1), Color(0.17, 0.10925334, 0.056099996, 1)])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_35de3")
