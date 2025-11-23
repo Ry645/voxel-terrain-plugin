@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://b7xdvgg2tj5mq"]
+[gd_scene load_steps=11 format=3 uid="uid://b7xdvgg2tj5mq"]
 
 [ext_resource type="Script" uid="uid://bcwmitno35muc" path="res://1_demo/MainScene/main_scene.gd" id="1_6v8f4"]
 [ext_resource type="Script" uid="uid://8t6p6kvfth05" path="res://1_demo/MainScene/updated_freelook.gd" id="1_amiyl"]
@@ -19,19 +19,11 @@ background_mode = 2
 sky = SubResource("Sky_6v8f4")
 tonemap_mode = 2
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_35de3"]
-vertex_color_use_as_albedo = true
-
-[sub_resource type="BoxMesh" id="BoxMesh_35de3"]
-material = SubResource("StandardMaterial3D_35de3")
-
-[sub_resource type="MultiMesh" id="MultiMesh_35de3"]
-transform_format = 1
-use_colors = true
-mesh = SubResource("BoxMesh_35de3")
+[sub_resource type="ArrayMesh" id="ArrayMesh_35de3"]
 
 [node name="MainScene" type="Node3D"]
 script = ExtResource("1_6v8f4")
+terrain_scope = null
 colors = Array[Color]([Color(0.028799996, 0.36, 0.06744005, 1), Color(0.17, 0.10925334, 0.056099996, 1)])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -49,6 +41,9 @@ script = ExtResource("1_amiyl")
 [node name="VoxelMap" type="Node3D" parent="."]
 script = ExtResource("3_35de3")
 metadata/_custom_type_script = "uid://j6t4388prhmf"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VoxelMap"]
+mesh = SubResource("ArrayMesh_35de3")
 
 [node name="VoxelTerrainGenerator" type="Node3D" parent="."]
 script = ExtResource("3_6v8f4")
@@ -87,23 +82,20 @@ text = "Cut Off"
 [node name="TextEdit" parent="WorldParams/CutOff" index="1"]
 text = "-0.2"
 
-[node name="TerrainZoom" parent="WorldParams" instance=ExtResource("6_35de3")]
+[node name="TerrainScope" parent="WorldParams" instance=ExtResource("6_35de3")]
 layout_mode = 2
 
-[node name="Label" parent="WorldParams/TerrainZoom" index="0"]
-text = "Zoom"
+[node name="Label" parent="WorldParams/TerrainScope" index="0"]
+text = "Scope"
 
-[node name="TextEdit" parent="WorldParams/TerrainZoom" index="1"]
+[node name="TextEdit" parent="WorldParams/TerrainScope" index="1"]
 text = "1.0"
-
-[node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="."]
-multimesh = SubResource("MultiMesh_35de3")
 
 [connection signal="pressed" from="GenerateButton" to="." method="_on_generate_button_pressed"]
 [connection signal="text_changed" from="WorldParams/Size/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["map_size"]]
 [connection signal="text_changed" from="WorldParams/CutOff/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["cut_off"]]
-[connection signal="text_changed" from="WorldParams/TerrainZoom/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["terrain_zoom"]]
+[connection signal="text_changed" from="WorldParams/TerrainScope/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["terrain_scope"]]
 
 [editable path="WorldParams/Size"]
 [editable path="WorldParams/CutOff"]
-[editable path="WorldParams/TerrainZoom"]
+[editable path="WorldParams/TerrainScope"]
