@@ -19,12 +19,12 @@ func _on_generate_button_pressed() -> void:
 
 
 func regenerate_terrain():
-	$VoxelMap.set_map_size(Vector3(map_size, map_size, map_size))
-	$VoxelMap.set_cut_off(cut_off)
-	$VoxelMap.set_terrain_scope(terrain_scope)
-	#$VoxelMap.set_colors(colors)
+	$VoxelTerrainGenerator.set_map_size(Vector3(map_size, map_size, map_size))
+	$VoxelTerrainGenerator.set_cut_off(cut_off)
+	$VoxelTerrainGenerator.set_terrain_scope(terrain_scope)
+	#$VoxelTerrainGenerator.set_colors(colors)
 	
-	$VoxelMap.regenerate_terrain()
+	$VoxelTerrainGenerator.regenerate_terrain()
 
 
 func _on_text_edit_text_changed(new_text: String, variable_to_change: String) -> void:

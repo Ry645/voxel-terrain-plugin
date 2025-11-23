@@ -23,6 +23,7 @@ tonemap_mode = 2
 
 [node name="MainScene" type="Node3D"]
 script = ExtResource("1_6v8f4")
+map_size = 64
 terrain_scope = null
 colors = Array[Color]([Color(0.028799996, 0.36, 0.06744005, 1), Color(0.17, 0.10925334, 0.056099996, 1)])
 
@@ -45,8 +46,9 @@ metadata/_custom_type_script = "uid://j6t4388prhmf"
 [node name="MeshInstance3D" type="MeshInstance3D" parent="VoxelMap"]
 mesh = SubResource("ArrayMesh_35de3")
 
-[node name="VoxelTerrainGenerator" type="Node3D" parent="."]
+[node name="VoxelTerrainGenerator" type="Node3D" parent="." node_paths=PackedStringArray("_voxel_map")]
 script = ExtResource("3_6v8f4")
+_voxel_map = NodePath("../VoxelMap")
 metadata/_custom_type_script = "uid://brcujjhtsux4t"
 
 [node name="VoxelSaveLoad" type="Node3D" parent="."]
@@ -70,9 +72,6 @@ offset_bottom = 240.0
 
 [node name="Size" parent="WorldParams" instance=ExtResource("6_35de3")]
 layout_mode = 2
-
-[node name="TextEdit" parent="WorldParams/Size" index="1"]
-text = "128"
 
 [node name="CutOff" parent="WorldParams" instance=ExtResource("6_35de3")]
 layout_mode = 2
