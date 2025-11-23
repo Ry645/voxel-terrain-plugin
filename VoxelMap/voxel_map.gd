@@ -53,6 +53,10 @@ func _ready() -> void:
 
 ## generates the mesh
 func generate_mesh(voxel_position_data: Array[Vector3]):
+	## cut short if no voxels exist, avoids error
+	if voxel_position_data.size() <= 0:
+		return
+	
 	_voxel_surface_data.resize(Mesh.ARRAY_MAX)
 	
 	var face_list:Array[Face] = [Face.LEFT, Face.RIGHT, Face.BOTTOM, Face.TOP, Face.BACK, Face.FRONT]
