@@ -4,6 +4,7 @@ var _map_size:Vector3 = Vector3(32, 32, 32)
 var _cut_off:float = -0.75
 var _terrain_scope:float = 1.0
 var _voxel_mesh_instance:MeshInstance3D
+var _voxel_material:Material
 var _voxel_surface_data:Array = []
 
 var _voxel_vertices:PackedVector3Array = PackedVector3Array()
@@ -59,6 +60,10 @@ func _init_mesh():
 	_voxel_mesh_instance = MeshInstance3D.new()
 	_voxel_mesh_instance.mesh = ArrayMesh.new()
 	
+	# colors
+	_voxel_material = StandardMaterial3D.new()
+	_voxel_material.vertex_color_use_as_albedo = true
+	
 	add_child(_voxel_mesh_instance)
 
 ## TODO: refactor to VoxelTerrainGenerator
@@ -108,6 +113,7 @@ func _commit_array_mesh():
 	_voxel_surface_data[Mesh.ARRAY_COLOR] = _voxel_colors
 	
 	(_voxel_mesh_instance.mesh as ArrayMesh).add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _voxel_surface_data)
+	_voxel_mesh_instance.set_surface_override_material(0, _voxel_material)
 
 func _add_voxel_face(face: Face, position: Vector3) -> void:
 	var face_vertex_indices = VOXEL_FACE_VERTEX_INDICES[face]
