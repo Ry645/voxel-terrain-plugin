@@ -35,3 +35,8 @@ func _on_text_edit_text_changed(new_text: String, variable_to_change: String) ->
 			cut_off = float(new_text)
 		"terrain_scope":
 			terrain_scope = float(new_text)
+
+
+func _on_unfocus_text_edit_gui_input(event: InputEvent, source: Control) -> void:
+	if event is InputEventMouseButton && event.button_index == 2:
+		source.grab_focus()
