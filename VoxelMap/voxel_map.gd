@@ -1,15 +1,14 @@
 extends Node3D
+class_name VoxelMap
 
-var _map_size:Vector3 = Vector3(32, 32, 32)
-var _cut_off:float = -0.75
-var _terrain_scope:float = 1.0
 var _voxel_mesh_instance:MeshInstance3D
 var _voxel_material:Material
 var _voxel_surface_data:Array = []
-
 var _voxel_vertices:PackedVector3Array = PackedVector3Array()
 var _voxel_normals:PackedVector3Array = PackedVector3Array()
 var _voxel_colors:PackedColorArray = PackedColorArray()
+
+enum Face {RIGHT, LEFT, TOP, BOTTOM, FRONT, BACK}
 
 const VOXEL_VERTEX_LOCATIONS:Array[Vector3] = [
 	Vector3(-0.5, -0.5, 0.5),
@@ -21,8 +20,6 @@ const VOXEL_VERTEX_LOCATIONS:Array[Vector3] = [
 	Vector3(0.5, 0.5, -0.5),
 	Vector3(-0.5, 0.5, -0.5),
 ] 
-
-enum Face {RIGHT, LEFT, TOP, BOTTOM, FRONT, BACK}
 
 const VOXEL_FACE_VERTEX_INDICES:Dictionary[Face, Array] = {
 	Face.LEFT: [[3, 7, 4],[3, 4, 0]],
@@ -53,7 +50,25 @@ const VOXEL_DEBUG_FACE_COLORS:Dictionary[Face, Color] = {
 
 func _ready() -> void:
 	_init_mesh()
-	_generate_terrain()
+
+## generates the mesh
+func generate_mesh(voxel_position_data: Array[Vector3]):
+	_voxel_surface_data.resize(Mesh.ARRAY_MAX)
+	
+	var face_list:Array[Face] = [Face.LEFT, Face.RIGHT, Face.BOTTOM, Face.TOP, Face.BACK, Face.FRONT]
+	for voxel_position in voxel_position_data:
+		for face in face_list:
+			_add_voxel_face(face, voxel_position)
+	
+	_commit_array_mesh()
+
+## clears voxels and stored voxel data
+func clear_voxels():
+	(_voxel_mesh_instance.mesh as ArrayMesh).clear_surfaces()
+	
+	# clear all arrays
+	for data_arr in [_voxel_surface_data, _voxel_vertices, _voxel_normals, _voxel_colors]:
+		data_arr.clear()
 
 ## initializes the mesh instance 3d and array mesh for placement of voxels.
 func _init_mesh():
@@ -65,48 +80,6 @@ func _init_mesh():
 	_voxel_material.vertex_color_use_as_albedo = true
 	
 	add_child(_voxel_mesh_instance)
-
-## generates the mesh
-func _generate_mesh(voxel_position_data: Array[Vector3]):
-	_voxel_surface_data.resize(Mesh.ARRAY_MAX)
-	
-	var face_list:Array[Face] = [Face.LEFT, Face.RIGHT, Face.BOTTOM, Face.TOP, Face.BACK, Face.FRONT]
-	for voxel_position in voxel_position_data:
-		for face in face_list:
-			_add_voxel_face(face, voxel_position)
-	
-	_commit_array_mesh()
-
-## TODO: refactor to VoxelTerrainGenerator
-## generates the terrain, forgoing freeing of existing voxels.
-func _generate_terrain():
-	var voxel_position_data: Array[Vector3] = []
-	var noise = FastNoiseLite.new()
-	
-	# adds the positions to the _voxel_position_data array
-	for x in range(_map_size.x):
-		for z in range(_map_size.z):
-			for y in range(_map_size.y):
-				var rand = noise.get_noise_3d(x * _terrain_scope, y * _terrain_scope, z * _terrain_scope)
-				if rand < _cut_off:
-					voxel_position_data.append(Vector3(x, y, z))
-	
-	# commits these positions to _generate_mesh()
-	_generate_mesh(voxel_position_data)
-
-## regenerates the terrain,
-## cleaning up all existing voxels and adding in new ones.
-func regenerate_terrain():
-	_remove_terrain()
-	_generate_terrain()
-
-## removes all voxel terrain.
-func _remove_terrain():
-	(_voxel_mesh_instance.mesh as ArrayMesh).clear_surfaces()
-	
-	# clear all arrays
-	for data_arr in [_voxel_surface_data, _voxel_vertices, _voxel_normals, _voxel_colors]:
-		data_arr.clear()
 
 ## commits array data into the array mesh
 func _commit_array_mesh():
@@ -124,27 +97,3 @@ func _add_voxel_face(face: Face, position: Vector3) -> void:
 			_voxel_vertices.append(VOXEL_VERTEX_LOCATIONS[face_index] + position)
 			_voxel_normals.append(VOXEL_FACE_NORMALS[face])
 			_voxel_colors.append(VOXEL_DEBUG_FACE_COLORS[face])
-
-## sets the cut off value for world generation.
-## this value determines the thickness of the voxels present in the terrain.
-## clamps between -1.0 and 1.0.
-func set_cut_off(cut_off:float) -> void:
-	_cut_off = clampf(cut_off, -1.0, 1.0)
-
-## sets the total size of the world for generation of voxels.
-## this is the bounding box for the creation of terrain.
-## clamps between Vector3.ZERO and infinity.
-func set_map_size(map_size:Vector3) -> void:
-	_map_size = map_size.max(Vector3.ZERO)
-
-## sets the zoom amount of the world terrain.
-## this value determines how large a voxel is in relation to the noise map it generates from.
-## ie, a higher zoom value means the surrounding world looks larger and has more detail.
-## terrain_scope should be between 0 and infinity. not clamped tho.
-func set_terrain_scope(terrain_scope:float):
-	_terrain_scope = terrain_scope
-
-### sets the possible colors this voxel map can use.
-### TODO: currently determined by height, but subject to customization in the future 
-#func set_colors(colors:Array[Color]):
-	#_colors = colors
