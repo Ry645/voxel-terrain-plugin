@@ -66,31 +66,33 @@ func _init_mesh():
 	
 	add_child(_voxel_mesh_instance)
 
+## generates the mesh
+func _generate_mesh(voxel_position_data: Array[Vector3]):
+	_voxel_surface_data.resize(Mesh.ARRAY_MAX)
+	
+	var face_list:Array[Face] = [Face.LEFT, Face.RIGHT, Face.BOTTOM, Face.TOP, Face.BACK, Face.FRONT]
+	for voxel_position in voxel_position_data:
+		for face in face_list:
+			_add_voxel_face(face, voxel_position)
+	
+	_commit_array_mesh()
+
 ## TODO: refactor to VoxelTerrainGenerator
 ## generates the terrain, forgoing freeing of existing voxels.
 func _generate_terrain():
-	_voxel_surface_data.resize(Mesh.ARRAY_MAX)
+	var voxel_position_data: Array[Vector3] = []
+	var noise = FastNoiseLite.new()
 	
-	for face in [Face.LEFT, Face.RIGHT, Face.BOTTOM, Face.TOP, Face.BACK, Face.FRONT]:
-		_add_voxel_face(face, Vector3.ZERO)
+	# adds the positions to the _voxel_position_data array
+	for x in range(_map_size.x):
+		for z in range(_map_size.z):
+			for y in range(_map_size.y):
+				var rand = noise.get_noise_3d(x * _terrain_scope, y * _terrain_scope, z * _terrain_scope)
+				if rand < _cut_off:
+					voxel_position_data.append(Vector3(x, y, z))
 	
-	_commit_array_mesh()
-	
-	#var noise = FastNoiseLite.new()
-	#
-	## adds the positions to the _voxel_position_data array
-	#for x in range(_map_size.x):
-		#for z in range(_map_size.z):
-			#for y in range(_map_size.y):
-				#var rand = noise.get_noise_3d(x * _terrain_scope, y * _terrain_scope, z * _terrain_scope)
-				#if rand < _cut_off:
-					#_voxel_position_data.append(Vector3(x, y, z))
-	#
-	## inserts _voxel_position_data array data into multimesh instance
-	#_voxel_mesh_instance.multimesh.instance_count = _voxel_position_data.size()
-	#print(_voxel_mesh_instance.multimesh.instance_count)
-	#for i in range(_voxel_mesh_instance.multimesh.instance_count):
-		#_voxel_mesh_instance.multimesh.set_instance_transform(i, Transform3D(Basis(), _voxel_position_data[i]))
+	# commits these positions to _generate_mesh()
+	_generate_mesh(voxel_position_data)
 
 ## regenerates the terrain,
 ## cleaning up all existing voxels and adding in new ones.
