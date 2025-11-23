@@ -52,17 +52,19 @@ func _ready() -> void:
 	_init_mesh()
 
 ## generates the mesh
-func generate_mesh(voxel_position_data: Array[Vector3]):
-	## cut short if no voxels exist, avoids error
-	if voxel_position_data.size() <= 0:
+func generate_mesh(voxel_data: Dictionary[Vector3, Variant]):
+	# cut short if no voxels exist, avoids error
+	if voxel_data.size() <= 0:
 		return
 	
+	# prevent size = 0 
 	_voxel_surface_data.resize(Mesh.ARRAY_MAX)
 	
 	var face_list:Array[Face] = [Face.LEFT, Face.RIGHT, Face.BOTTOM, Face.TOP, Face.BACK, Face.FRONT]
-	for voxel_position in voxel_position_data:
+	for voxel_position in voxel_data.keys():
 		for face in face_list:
-			_add_voxel_face(face, voxel_position)
+			if !_face_has_neighbor(voxel_data, face, voxel_position):
+				_add_voxel_face(face, voxel_position, voxel_data[voxel_position])
 	
 	_commit_array_mesh()
 
@@ -94,10 +96,17 @@ func _commit_array_mesh():
 	(_voxel_mesh_instance.mesh as ArrayMesh).add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _voxel_surface_data)
 	_voxel_mesh_instance.set_surface_override_material(0, _voxel_material)
 
-func _add_voxel_face(face: Face, position: Vector3) -> void:
+func _add_voxel_face(face: Face, face_position: Vector3, color:Color) -> void:
 	var face_vertex_indices = VOXEL_FACE_VERTEX_INDICES[face]
 	for triangle in face_vertex_indices:
 		for face_index in triangle:
-			_voxel_vertices.append(VOXEL_VERTEX_LOCATIONS[face_index] + position)
+			_voxel_vertices.append(VOXEL_VERTEX_LOCATIONS[face_index] + face_position)
 			_voxel_normals.append(VOXEL_FACE_NORMALS[face])
-			_voxel_colors.append(VOXEL_DEBUG_FACE_COLORS[face])
+			_voxel_colors.append(color)
+
+func _face_has_neighbor(data: Dictionary[Vector3, Variant], face:Face, voxel_position:Vector3) -> bool:
+	var neighbor_position = voxel_position + VOXEL_FACE_NORMALS[face]
+	if data.has(neighbor_position):
+		return true
+	else:
+		return false

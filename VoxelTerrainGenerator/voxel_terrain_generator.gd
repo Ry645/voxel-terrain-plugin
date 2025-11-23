@@ -1,25 +1,26 @@
 extends Node3D
 
 @export var _voxel_map:VoxelMap
+var _voxel_data: Dictionary[Vector3, Variant] = {}
 var _map_size:Vector3 = Vector3(32, 32, 32)
 var _cut_off:float = -0.75
 var _terrain_scope:float = 1.0
+var _colors:Array[Color]
 
 ## generates the terrain, forgoing freeing of existing voxels.
 func _generate_terrain():
-	var voxel_position_data: Array[Vector3] = []
 	var noise = FastNoiseLite.new()
 	
-	# adds the positions to the _voxel_position_data array
+	# adds the positions to the _voxel_data array
 	for x in range(_map_size.x):
 		for z in range(_map_size.z):
 			for y in range(_map_size.y):
 				var rand = noise.get_noise_3d(x * _terrain_scope, y * _terrain_scope, z * _terrain_scope)
 				if rand < _cut_off:
-					voxel_position_data.append(Vector3(x, y, z))
+					_stupid_test_colors(Vector3(x, y, z))
 	
 	# commits these positions to _generate_mesh()
-	_voxel_map.generate_mesh(voxel_position_data)
+	_voxel_map.generate_mesh(_voxel_data)
 
 ## regenerates the terrain,
 ## cleaning up all existing voxels and adding in new ones.
@@ -31,6 +32,12 @@ func regenerate_terrain():
 func _remove_terrain():
 	_voxel_map.clear_voxels()
 
+# TEST
+func _stupid_test_colors(voxel_position:Vector3):
+	if voxel_position.y >= _map_size.y - 4:
+		_voxel_data[voxel_position] = _colors[0]
+	else:
+		_voxel_data[voxel_position] = _colors[1]
 
 ## sets the cut off value for world generation.
 ## this value determines the thickness of the voxels present in the terrain.
@@ -51,7 +58,7 @@ func set_map_size(map_size:Vector3) -> void:
 func set_terrain_scope(terrain_scope:float):
 	_terrain_scope = terrain_scope
 
-### sets the possible colors this voxel map can use.
-### TODO: currently determined by height, but subject to customization in the future 
-#func set_colors(colors:Array[Color]):
-	#_colors = colors
+## sets the possible colors this voxel map can use.
+## TODO: currently determined by height, but subject to customization in the future 
+func set_colors(colors:Array[Color]):
+	_colors = colors
