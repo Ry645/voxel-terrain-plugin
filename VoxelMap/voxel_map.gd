@@ -3,6 +3,8 @@ class_name VoxelMap
 
 var _voxel_mesh_instance:MeshInstance3D
 var _voxel_material:Material
+var _voxel_static_body:StaticBody3D
+var _voxel_collision_shape:CollisionShape3D
 var _voxel_surface_data:Array = []
 var _voxel_vertices:PackedVector3Array = PackedVector3Array()
 var _voxel_normals:PackedVector3Array = PackedVector3Array()
@@ -57,7 +59,7 @@ func generate_mesh(voxel_data: Dictionary[Vector3, Variant]):
 	if voxel_data.size() <= 0:
 		return
 	
-	# prevent size = 0 
+	# prevent size = 0
 	_voxel_surface_data.resize(Mesh.ARRAY_MAX)
 	
 	var face_list:Array[Face] = [Face.LEFT, Face.RIGHT, Face.BOTTOM, Face.TOP, Face.BACK, Face.FRONT]
@@ -81,11 +83,17 @@ func _init_mesh():
 	_voxel_mesh_instance = MeshInstance3D.new()
 	_voxel_mesh_instance.mesh = ArrayMesh.new()
 	
+	# collision
+	_voxel_static_body = StaticBody3D.new()
+	_voxel_collision_shape = CollisionShape3D.new()
+	_voxel_static_body.add_child(_voxel_collision_shape)
+	
 	# colors
 	_voxel_material = StandardMaterial3D.new()
 	_voxel_material.vertex_color_use_as_albedo = true
 	
 	add_child(_voxel_mesh_instance)
+	add_child(_voxel_static_body)
 
 ## commits array data into the array mesh
 func _commit_array_mesh():
@@ -95,6 +103,9 @@ func _commit_array_mesh():
 	
 	(_voxel_mesh_instance.mesh as ArrayMesh).add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _voxel_surface_data)
 	_voxel_mesh_instance.set_surface_override_material(0, _voxel_material)
+	
+	# collision
+	_voxel_collision_shape.shape = _voxel_mesh_instance.mesh.create_trimesh_shape()
 
 func _add_voxel_face(face: Face, face_position: Vector3, color:Color) -> void:
 	var face_vertex_indices = VOXEL_FACE_VERTEX_INDICES[face]
