@@ -9,12 +9,10 @@ extends Node3D
 @export var colors:Array[Color] = [Color(0.080566406, 0.859375, 0.3665352, 1), Color(0.29, 0.27762666, 0.2668, 1)]
 
 func _ready() -> void:
-	$WorldParams/Size/TextEdit.text = str(map_size)
-	$WorldParams/CutOff/TextEdit.text = str(cut_off)
-	$WorldParams/TerrainScope/TextEdit.text = str(terrain_scope)
-
+	setWorldParamText()
 
 func _on_generate_button_pressed() -> void:
+	setWorldParamText()
 	regenerate_terrain()
 
 
@@ -40,3 +38,8 @@ func _on_text_edit_text_changed(new_text: String, variable_to_change: String) ->
 func _on_unfocus_text_edit_gui_input(event: InputEvent, source: Control) -> void:
 	if event is InputEventMouseButton && event.button_index == 2:
 		source.grab_focus()
+
+func setWorldParamText():
+	$WorldParams/Size/TextEdit.text = str(map_size)
+	$WorldParams/CutOff/TextEdit.text = str(cut_off)
+	$WorldParams/TerrainScope/TextEdit.text = str(terrain_scope)
