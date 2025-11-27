@@ -31,6 +31,7 @@ func regenerate_terrain():
 ## removes all voxel terrain.
 func _remove_terrain():
 	_voxel_map.clear_voxels()
+	_voxel_data.clear()
 
 # TEST
 func _stupid_test_colors(voxel_position:Vector3):
