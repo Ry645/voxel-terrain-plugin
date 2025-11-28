@@ -1,0 +1,1 @@
+consolidate all logic into VoxelTerrain class
