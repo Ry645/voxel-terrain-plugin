@@ -1,1 +1,1 @@
-consolidate all logic into VoxelTerrain class
+DONE: consolidate all logic into VoxelTerrain class
