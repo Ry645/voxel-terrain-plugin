@@ -4,6 +4,7 @@ class_name VoxelTerrain
 var _chunk_size:int = 32
 var _chunks:Array[VoxelChunk] = []
 var _noise = FastNoiseLite.new()
+var _loading_threads:Array[Thread] = [Thread.new()]
 
 var _map_size:Vector3 = Vector3(128, 128, 128)
 var _cut_off:float = -0.75
@@ -13,7 +14,26 @@ var _colors:Array[Color]
 #region Terrain Generation
 
 ## generates the terrain, forgoing freeing of existing voxels.
-func _generate_terrain():
+func generate_terrain():
+	for thread in _loading_threads:
+		thread.wait_to_finish()
+	
+	_loading_threads[0].start(_thread_generate_terrain)
+
+## regenerates the terrain,
+## cleaning up all existing voxels and adding in new ones.
+func regenerate_terrain():
+	remove_terrain()
+	generate_terrain()
+
+## removes and frees all voxel chunks.
+func remove_terrain():
+	for chunk in _chunks:
+		chunk.queue_free()
+	_chunks.clear()
+
+## to be used in a thread, in generate_terrain().
+func _thread_generate_terrain():
 	var chunk_amount:Vector3 = _map_size / _chunk_size
 	
 	# adds chunks
@@ -21,18 +41,6 @@ func _generate_terrain():
 		for y in range(chunk_amount.y):
 			for z in range(chunk_amount.z):
 				_generate_chunk(Vector3(x, y, z) * _chunk_size)
-
-## regenerates the terrain,
-## cleaning up all existing voxels and adding in new ones.
-func regenerate_terrain():
-	_remove_terrain()
-	_generate_terrain()
-
-## removes and frees all voxel chunks.
-func _remove_terrain():
-	for chunk in _chunks:
-		chunk.queue_free()
-	_chunks.clear()
 
 func _generate_chunk(chunk_position:Vector3):
 	var chunk = VoxelChunk.new()
@@ -49,7 +57,7 @@ func _generate_chunk(chunk_position:Vector3):
 				if rand < _cut_off:
 					_stupid_test_colors(chunk, voxel_position)
 	
-	# after voxels added, generates the mesh and adds it later to the scene tree
+	# after voxels added, generates the mesh and adds it to the scene tree (thread safe)
 	chunk.generate_mesh()
 	add_child.call_deferred(chunk)
 
@@ -86,3 +94,8 @@ func set_colors(colors:Array[Color]):
 	_colors = colors
 
 #endregion
+
+func _exit_tree() -> void:
+	# cleanup of threads, common courtesy
+	for thread in _loading_threads:
+		thread.wait_to_finish()
