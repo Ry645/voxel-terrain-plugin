@@ -1,5 +1,5 @@
 extends Node3D
-class_name VoxelMap
+class_name VoxelTerrain
 
 var _voxel_mesh_instance:MeshInstance3D
 var _voxel_material:Material
