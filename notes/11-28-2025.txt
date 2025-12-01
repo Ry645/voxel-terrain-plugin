@@ -1,0 +1,4 @@
+separate each chunk's data
+
+save that chunk data via json format instead of nbt
+save block state data when needed
