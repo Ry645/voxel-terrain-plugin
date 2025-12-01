@@ -54,7 +54,7 @@ const VOXEL_DEBUG_FACE_COLORS:Dictionary[Face, Color] = {
 }
 #endregion Constants
 
-## sets a voxel to this chunk with associated data.
+## sets a voxel in this chunk to the associated data.
 func set_voxel(voxel_position:Vector3, data):
 	_voxel_data[voxel_position] = data
 
@@ -72,13 +72,14 @@ func generate_mesh():
 	
 	var face_list:Array[Face] = [Face.LEFT, Face.RIGHT, Face.BOTTOM, Face.TOP, Face.BACK, Face.FRONT]
 	for voxel_position in _voxel_data.keys():
+		# checks if faces are covered based on what is in the _voxel_data array
 		for face in face_list:
 			if !_face_has_neighbor(_voxel_data, face, voxel_position):
 				_add_voxel_face(face, voxel_position, _voxel_data[voxel_position])
 	
 	_commit_array_mesh()
 
-## clears voxels and stored voxel data
+## clears voxels and stored voxel data.
 func clear_voxels():
 	(_voxel_mesh_instance.mesh as ArrayMesh).clear_surfaces()
 	
@@ -86,7 +87,7 @@ func clear_voxels():
 	for data_arr in [_voxel_data, _voxel_surface_data, _voxel_vertices, _voxel_normals, _voxel_colors]:
 		data_arr.clear()
 
-## initializes the mesh instance 3d and array mesh for placement of voxels.
+## initializes all needed objects for rendering this chunk's mesh.
 func _init_mesh():
 	_voxel_mesh_instance = MeshInstance3D.new()
 	_voxel_mesh_instance.mesh = ArrayMesh.new()
@@ -101,7 +102,7 @@ func _init_mesh():
 	
 	add_child(_voxel_mesh_instance)
 
-## commits array data into the array mesh
+## commits surface array data into the array mesh
 func _commit_array_mesh():
 	_voxel_surface_data[Mesh.ARRAY_VERTEX] = _voxel_vertices
 	_voxel_surface_data[Mesh.ARRAY_NORMAL] = _voxel_normals
@@ -113,6 +114,7 @@ func _commit_array_mesh():
 	# collision
 	_voxel_collision_shape.shape = _voxel_mesh_instance.mesh.create_trimesh_shape()
 
+## adds a voxel face to the members of the voxel surface data array to commit to the array mesh.
 func _add_voxel_face(face: Face, face_position: Vector3, color:Color) -> void:
 	var face_vertex_indices = VOXEL_FACE_VERTEX_INDICES[face]
 	for triangle in face_vertex_indices:
@@ -121,7 +123,9 @@ func _add_voxel_face(face: Face, face_position: Vector3, color:Color) -> void:
 			_voxel_normals.append(VOXEL_FACE_NORMALS[face])
 			_voxel_colors.append(color)
 
+## returns whether or not face with voxel_position has the same location as another face
 func _face_has_neighbor(data: Dictionary[Vector3, Variant], face:Face, voxel_position:Vector3) -> bool:
+	# the function of adding the face normal is checking if there is a voxel adjacent to it
 	var neighbor_position = voxel_position + VOXEL_FACE_NORMALS[face]
 	if data.has(neighbor_position):
 		return true

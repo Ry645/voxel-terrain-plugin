@@ -1,3 +1,12 @@
+## Handles terrain generation with voxels. 
+"""
+TODO issues:
+	lag spike when chunk loads in
+	world generation needs to finish before restart (crashes otherwise)
+	not player centered
+	slow with larger world sizes
+	terrain gen not very controllable with input parameters
+"""
 extends Node3D
 class_name VoxelTerrain
 
@@ -13,7 +22,7 @@ var _colors:Array[Color]
 
 #region Terrain Generation
 
-## generates the terrain, forgoing freeing of existing voxels.
+## generates the terrain, forgoing freeing of existing chunks.
 func generate_terrain():
 	for thread in _loading_threads:
 		thread.wait_to_finish()
@@ -21,12 +30,12 @@ func generate_terrain():
 	_loading_threads[0].start(_thread_generate_terrain)
 
 ## regenerates the terrain,
-## cleaning up all existing voxels and adding in new ones.
+## cleaning up all existing chunks and adding in new ones.
 func regenerate_terrain():
 	remove_terrain()
 	generate_terrain()
 
-## removes and frees all voxel chunks.
+## removes and frees all chunks.
 func remove_terrain():
 	for chunk in _chunks:
 		chunk.queue_free()
@@ -42,6 +51,7 @@ func _thread_generate_terrain():
 			for z in range(chunk_amount.z):
 				_generate_chunk(Vector3(x, y, z) * _chunk_size)
 
+## generates and loads in a chunk.
 func _generate_chunk(chunk_position:Vector3):
 	var chunk = VoxelChunk.new()
 	_chunks.append(chunk)
@@ -62,6 +72,7 @@ func _generate_chunk(chunk_position:Vector3):
 	add_child.call_deferred(chunk)
 
 # TEST
+## touch grass fool
 func _stupid_test_colors(chunk:VoxelChunk, voxel_position:Vector3):
 	# wowa i can now touch grass above y = 4
 	if voxel_position.y >= _map_size.y - 4:
