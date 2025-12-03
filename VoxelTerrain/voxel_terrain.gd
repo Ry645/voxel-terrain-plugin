@@ -24,32 +24,19 @@ var _colors:Array[Color]
 
 ## generates the terrain, forgoing freeing of existing chunks.
 func generate_terrain():
-	for thread in _loading_threads:
-		thread.wait_to_finish()
-	
 	_loading_threads[0].start(_thread_generate_terrain)
-
-## regenerates the terrain,
-## cleaning up all existing chunks and adding in new ones.
-func regenerate_terrain():
-	remove_terrain()
-	generate_terrain()
-
-## removes and frees all chunks.
-func remove_terrain():
-	for chunk in _chunks:
-		chunk.queue_free()
-	_chunks.clear()
 
 ## to be used in a thread, in generate_terrain().
 func _thread_generate_terrain():
 	var chunk_amount:Vector3 = _map_size / _chunk_size
 	
-	# adds chunks
+	# loops through each chunk
+	# TODO: make player position dependent, WARNING MAKE IT THREAD SAFE
 	for x in range(chunk_amount.x):
 		for y in range(chunk_amount.y):
 			for z in range(chunk_amount.z):
-				_generate_chunk(Vector3(x, y, z) * _chunk_size)
+				var chunk_position:Vector3 = Vector3(x, y, z) * _chunk_size
+				_generate_chunk(chunk_position)
 
 ## generates and loads in a chunk.
 func _generate_chunk(chunk_position:Vector3):
@@ -60,25 +47,25 @@ func _generate_chunk(chunk_position:Vector3):
 	for x in range(_chunk_size):
 		for y in range(_chunk_size):
 			for z in range(_chunk_size):
-				# TODO: temporary generation calculation, will improve later
 				var voxel_position:Vector3 = Vector3(x, y, z) + chunk_position
-				var noise_sample_location:Vector3 = voxel_position * _terrain_scope
-				var rand = _noise.get_noise_3dv(noise_sample_location)
-				if rand < _cut_off:
-					_stupid_test_colors(chunk, voxel_position)
+				_generate_voxel(chunk, voxel_position)
 	
 	# after voxels added, generates the mesh and adds it to the scene tree (thread safe)
 	chunk.generate_mesh()
 	add_child.call_deferred(chunk)
 
-# TEST
-## touch grass fool
-func _stupid_test_colors(chunk:VoxelChunk, voxel_position:Vector3):
-	# wowa i can now touch grass above y = 4
-	if voxel_position.y >= _map_size.y - 4:
-		chunk.set_voxel(voxel_position, _colors[0])
-	else:
-		chunk.set_voxel(voxel_position, _colors[1])
+## the logic behind generating a single voxel inside of a chunk of terrain.
+## OVERRIDE this function in an inherited script to change its behavior.
+## otherwise, this function performs default behavior.
+func _generate_voxel(chunk:VoxelChunk, voxel_position:Vector3):
+	# TODO: temporary generation calculation, will improve later
+	var noise_sample_location:Vector3 = voxel_position * _terrain_scope
+	var rand = _noise.get_noise_3dv(noise_sample_location)
+	if rand < _cut_off:
+		if voxel_position.y >= _map_size.y - 4:
+			chunk.set_voxel(voxel_position, _colors[0])
+		else:
+			chunk.set_voxel(voxel_position, _colors[1])
 
 ## sets the cut off value for world generation.
 ## this value determines the thickness of the voxels present in the terrain.
