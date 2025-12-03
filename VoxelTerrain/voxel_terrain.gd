@@ -1,7 +1,7 @@
 ## Handles terrain generation with voxels. 
 """
 TODO issues:
-	lag spike when chunk loads in
+	lag spike when each chunk loads in
 	world generation needs to finish before restart (crashes otherwise)
 	not player centered
 	slow with larger world sizes
