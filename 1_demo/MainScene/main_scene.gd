@@ -17,7 +17,7 @@ func _on_generate_button_pressed() -> void:
 
 
 func regenerate_terrain():
-	$VoxelTerrain.set_map_size(Vector3(map_size, map_size, map_size))
+	#$VoxelTerrain.set_map_size(Vector3(map_size, map_size, map_size))
 	$VoxelTerrain.set_cut_off(cut_off)
 	$VoxelTerrain.set_terrain_scope(terrain_scope)
 	$VoxelTerrain.set_colors(colors)
