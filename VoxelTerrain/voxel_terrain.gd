@@ -13,30 +13,68 @@ class_name VoxelTerrain
 var _chunk_size:int = 32
 var _chunks:Array[VoxelChunk] = []
 var _noise = FastNoiseLite.new()
-var _loading_threads:Array[Thread] = [Thread.new()]
+var _loading_threads:Array[Thread] = []
+var _players:Array = []
+var _stop_generation:bool = true
 
-var _map_size:Vector3 = Vector3(128, 128, 128)
+#var _map_size:Vector3 = Vector3(128, 128, 128)
+var _render_distance:float = 256
 var _cut_off:float = -0.75
 var _terrain_scope:float = 1.0
 var _colors:Array[Color]
+
+#region Setup
+
+func _ready() -> void:
+	_players = get_tree().get_nodes_in_group("player")
+	# setting up separate chunk loading threads for each player
+	for player in _players:
+		_loading_threads.append(Thread.new())
+
+#endregion Setup
+
 
 #region Terrain Generation
 
 ## generates the terrain, forgoing freeing of existing chunks.
 func generate_terrain():
-	_loading_threads[0].start(_thread_generate_terrain)
-
-## to be used in a thread, in generate_terrain().
-func _thread_generate_terrain():
-	var chunk_amount:Vector3 = _map_size / _chunk_size
+	set_stop_generation(false)
 	
-	# loops through each chunk
-	# TODO: make player position dependent, WARNING MAKE IT THREAD SAFE
-	for x in range(chunk_amount.x):
-		for y in range(chunk_amount.y):
-			for z in range(chunk_amount.z):
-				var chunk_position:Vector3 = Vector3(x, y, z) * _chunk_size
-				_generate_chunk(chunk_position)
+	for i in range(_players.size()):
+		_loading_threads[i].start(_thread_generate_terrain.bind(_players[i] as Node3D))
+
+## to be called as a thread, in generate_terrain().
+## CONTINUE: since getting player.global_position is NOT thread safe, move most of this code to a _process() loop
+## so it can be thread safe and actually work.
+func _thread_generate_terrain(player:Node3D):
+	const _CHUNK_ZONE_FACTOR = 0.25
+	
+	while !_stop_generation:
+		var last_player_position:Vector3 = player.global_position
+		var chunks_to_generate:Array[Vector3] = _find_surrounding_chunks(last_player_position, _render_distance)
+		
+		for chunk in chunks_to_generate:
+			# cut it early
+			if _stop_generation:
+				return
+			
+			var chunk_position:Vector3 = chunk * _chunk_size
+			_generate_chunk(chunk_position)
+			
+			# checks if player is outside radius
+			if last_player_position.distance_to(player.global_position) > _render_distance * _CHUNK_ZONE_FACTOR:
+				break # to go to while loop
+		
+		# checks if player is outside radius, but with -1 so they can't break it
+		# meant to pause generation until the player exits the radius
+		while !(last_player_position.distance_to(player.global_position) > _render_distance * _CHUNK_ZONE_FACTOR - 1):
+			if _stop_generation:
+				return
+			# WARNING: might crash since interacting with the scene tree
+			await get_tree().create_timer(1.0).timeout
+		
+		# the while loop exiting means that the player exited the radius,
+		# so restart the process of finding chunks to generate back at the top of the loop
 
 ## generates and loads in a chunk.
 func _generate_chunk(chunk_position:Vector3):
@@ -61,11 +99,30 @@ func _generate_voxel(chunk:VoxelChunk, voxel_position:Vector3):
 	# TODO: temporary generation calculation, will improve later
 	var noise_sample_location:Vector3 = voxel_position * _terrain_scope
 	var rand = _noise.get_noise_3dv(noise_sample_location)
-	if rand < _cut_off:
-		if voxel_position.y >= _map_size.y - 4:
-			chunk.set_voxel(voxel_position, _colors[0])
-		else:
-			chunk.set_voxel(voxel_position, _colors[1])
+	chunk.set_voxel(voxel_position, _colors[0])
+	#if rand < _cut_off:
+		#if voxel_position.y >= _map_size.y - 4:
+			#chunk.set_voxel(voxel_position, _colors[0])
+		#else:
+			#chunk.set_voxel(voxel_position, _colors[1])
+
+## returns an array of chunks (Vector3s) that surround a certain point
+func _find_surrounding_chunks(point: Vector3, radius: float) -> Array[Vector3]:
+	var surrounding_chunks:Array[Vector3] = []
+	var chunk_range:int = int(radius) / _chunk_size
+	
+	# finds the chunks in the bounding sphere of a radius around the point
+	for x in range(chunk_range):
+		for y in range(chunk_range):
+			for z in range(chunk_range):
+				var chunk_to_test = Vector3(x, y, z)
+				if chunk_to_test.distance_to(point) < radius:
+					surrounding_chunks.append(chunk_to_test)
+	
+	# sorts based on distance to point
+	surrounding_chunks.sort_custom(func(vec1:Vector3, vec2:Vector3): return vec1.distance_to(point) < vec2.distance_to(point))
+	
+	return surrounding_chunks
 
 ## sets the cut off value for world generation.
 ## this value determines the thickness of the voxels present in the terrain.
@@ -76,8 +133,8 @@ func set_cut_off(cut_off:float) -> void:
 ## sets the total size of the world for generation of voxels.
 ## this is the bounding box for the creation of terrain.
 ## clamps between Vector3.ZERO and infinity.
-func set_map_size(map_size:Vector3) -> void:
-	_map_size = map_size.max(Vector3.ZERO)
+#func set_map_size(map_size:Vector3) -> void:
+	#_map_size = map_size.max(Vector3.ZERO)
 
 ## sets the zoom amount of the world terrain.
 ## this value determines how large a voxel is in relation to the noise map it generates from.
@@ -90,6 +147,10 @@ func set_terrain_scope(terrain_scope:float):
 ## TODO: currently determined by height, but subject to customization in the future 
 func set_colors(colors:Array[Color]):
 	_colors = colors
+
+## sets whether the generation threads should end the generation of chunks and wait_to_finish()
+func set_stop_generation(stop_generation:bool):
+	_stop_generation = stop_generation
 
 #endregion
 
