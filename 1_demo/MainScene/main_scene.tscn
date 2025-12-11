@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://b7xdvgg2tj5mq"]
+[gd_scene load_steps=9 format=3 uid="uid://b7xdvgg2tj5mq"]
 
 [ext_resource type="Script" uid="uid://bcwmitno35muc" path="res://1_demo/MainScene/main_scene.gd" id="1_6v8f4"]
 [ext_resource type="Script" uid="uid://8t6p6kvfth05" path="res://1_demo/MainScene/updated_freelook.gd" id="1_amiyl"]
@@ -17,6 +17,8 @@ background_mode = 2
 sky = SubResource("Sky_6v8f4")
 tonemap_mode = 2
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_amiyl"]
+
 [node name="MainScene" type="Node3D"]
 script = ExtResource("1_6v8f4")
 cut_off = -0.30000000000000004
@@ -33,6 +35,11 @@ shadow_enabled = true
 transform = Transform3D(-0.7295794, 0.34920394, -0.5880226, 0, 0.85981274, 0.51060957, 0.6838961, 0.37253025, -0.6273016, -58.3583, 148.85107, -55.04806)
 current = true
 script = ExtResource("1_amiyl")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Camera3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Camera3D/StaticBody3D"]
+shape = SubResource("SphereShape3D_amiyl")
 
 [node name="VoxelTerrain" type="Node3D" parent="."]
 script = ExtResource("3_35de3")
@@ -87,8 +94,6 @@ text = "Scope"
 
 [node name="TextEdit" parent="WorldParams/TerrainScope" index="1"]
 text = "1.0"
-
-[node name="Area3D" type="Area3D" parent="."]
 
 [connection signal="gui_input" from="UnfocusTextEdit" to="." method="_on_unfocus_text_edit_gui_input" flags=18]
 [connection signal="pressed" from="GenerateButton" to="." method="_on_generate_button_pressed"]
