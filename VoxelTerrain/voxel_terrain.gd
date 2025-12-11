@@ -33,9 +33,9 @@ class PlayerData:
 	## Do not repurpose last_loading_position with loading_threshold.global_position. It WILL cause an ERROR.
 	var last_loading_position:Vector3
 	## the chunks to load within the player's render distance.
-	var chunks_to_load:Dictionary[Vector3, Variant.Type]
+	var chunks_to_load:Dictionary[Vector3, Variant]
 	## the chunks to remove outside the player's render distance.
-	var chunks_to_remove:Dictionary[Vector3, Variant.Type]
+	var chunks_to_remove:Dictionary[Vector3, Variant]
 	var chunk_loading_thread:Thread
 	var chunk_removal_thread:Thread
 	
@@ -43,7 +43,7 @@ class PlayerData:
 		chunk_loading_thread = loading_thread
 		chunk_removal_thread = removal_thread
 	
-	func init_chunks_to_load_and_remove(load:Dictionary[Vector3, Variant.Type], remove:Dictionary[Vector3, Variant.Type]):
+	func init_chunks_to_load_and_remove(load:Dictionary[Vector3, Variant], remove:Dictionary[Vector3, Variant]):
 		chunks_to_load = load
 		chunks_to_remove = remove
 
@@ -85,7 +85,7 @@ func _on_loading_threshold_exited(possible_player:Node3D, threshold_area:Area3D)
 		_trigger_chunk_loading(player)
 
 ## returns an array of chunks (Vector3s) that surround a certain point
-func _find_surrounding_chunks(point: Vector3, radius: float) -> Dictionary[Vector3, Variant.Type]:
+func _find_surrounding_chunks(point: Vector3, radius: float) -> Dictionary[Vector3, Variant]:
 	var surrounding_chunks:Array[Vector3] = []
 	var chunk_range:int = int(radius) / _chunk_size
 	
@@ -100,31 +100,44 @@ func _find_surrounding_chunks(point: Vector3, radius: float) -> Dictionary[Vecto
 	# sorts based on distance to point
 	surrounding_chunks.sort_custom(func(vec1:Vector3, vec2:Vector3): return vec1.distance_to(point) < vec2.distance_to(point))
 	# converts to dictionary (needed sort custom on arrays)
-	var result:Dictionary[Vector3, Variant.Type] = {}
+	var result:Dictionary[Vector3, Variant] = {}
 	for chunk in surrounding_chunks:
 		result[chunk] = 0
 	
 	return result
 
 ## finds previous chunks to queue for loading.
-func _find_chunks_to_load(surrounding_chunks:Dictionary) -> Dictionary[Vector3, Variant.Type]:
+func _find_chunks_to_load(surrounding_chunks:Dictionary) -> Dictionary[Vector3, Variant]:
 	# find chunks that haven't loaded yet inside the render distance
-	var result:Dictionary
-	# get anything in surrounding_chunks that is not in _chunks
+	var result:Dictionary[Vector3, Variant]
+	var vec_chunks:Dictionary[Vector3, Variant] = _get_vec_chunks()
+	
+	# get anything in surrounding_chunks that is not in vec_chunks
 	for chunk in surrounding_chunks.keys():
-		if !_chunks.has(chunk):
-			result[chunk] = null
+		if !vec_chunks.has(chunk):
+			result[chunk] = 0
 	return result
 
 ## finds previous chunks to queue for removal.
-func _find_chunks_to_remove(surrounding_chunks:Dictionary) -> Dictionary[Vector3, Variant.Type]:
+func _find_chunks_to_remove(surrounding_chunks:Dictionary) -> Dictionary[Vector3, Variant]:
 	# removing chunks outside of render distance
-	var result:Dictionary
-	# get anything in _chunks that is not in surrounding_chunks
-	for chunk in _chunks:
+	var result:Dictionary[Vector3, Variant]
+	# format _chunks as dictionary of vectors
+	var vec_chunks:Dictionary[Vector3, Variant] = _get_vec_chunks()
+	
+	# get anything in vec_chunks that is not in surrounding_chunks
+	for chunk in vec_chunks:
 		if !surrounding_chunks.has(chunk):
-			result[chunk] = null
+			result[chunk] = 0
 	return result
+
+func _get_vec_chunks() -> Dictionary[Vector3, Variant]:
+	# format _chunks as dictionary of vectors
+	var vec_chunks:Dictionary[Vector3, Variant]
+	for chunk_object in _chunks:
+		var vec_chunk:Vector3 = chunk_object.global_position / _chunk_size
+		vec_chunks[vec_chunk] = 0
+	return vec_chunks
 
 ## dictates how far the player must move to make a new set of chunks to load.
 ## based on the render distance.
@@ -149,7 +162,7 @@ func _update_loading_threshold(player:Node3D):
 		_player_data[player].loading_threshold = loading_threshold
 	
 	# sets radius
-	loading_threshold.find_child("CollisionShape3D").shape.radius = _render_distance * _CHUNK_ZONE_FACTOR
+	loading_threshold.get_child(0).shape.radius = _render_distance * _CHUNK_ZONE_FACTOR
 	# brings to player
 	loading_threshold.global_position = player.global_position
 
@@ -210,7 +223,8 @@ func _generate_voxel(chunk:VoxelChunk, voxel_position:Vector3):
 	# TODO: temporary generation calculation, will improve later
 	var noise_sample_location:Vector3 = voxel_position * _terrain_scope
 	var rand = _noise.get_noise_3dv(noise_sample_location)
-	chunk.set_voxel(voxel_position, _colors[0])
+	if rand < _cut_off:
+		chunk.set_voxel(voxel_position, _colors[0])
 	#if rand < _cut_off:
 		#if voxel_position.y >= _map_size.y - 4:
 			#chunk.set_voxel(voxel_position, _colors[0])
