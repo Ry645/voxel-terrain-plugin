@@ -7,6 +7,7 @@ TODO issues:
 	slow with larger world sizes
 	terrain gen not very controllable with input parameters
 """
+# CONTINUE BUG bugs: terrain generates away from the camera and waiting for the thread to finish doesn't work as intended
 extends Node3D
 class_name VoxelTerrain
 
@@ -135,8 +136,9 @@ func _get_vec_chunks() -> Dictionary[Vector3, Variant]:
 	# format _chunks as dictionary of vectors
 	var vec_chunks:Dictionary[Vector3, Variant]
 	for chunk_object in _chunks:
-		var vec_chunk:Vector3 = chunk_object.global_position / _chunk_size
-		vec_chunks[vec_chunk] = 0
+		if chunk_object.is_inside_tree(): # HACK shouldn't be in _get_vec_chunks(), but oh whatever
+			var vec_chunk:Vector3 = chunk_object.global_position / _chunk_size
+			vec_chunks[vec_chunk] = 0
 	return vec_chunks
 
 ## dictates how far the player must move to make a new set of chunks to load.
@@ -168,7 +170,14 @@ func _update_loading_threshold(player:Node3D):
 
 ## starts threads with the purpose of loading and removing chunks.
 func _start_chunk_threads(player:Node3D):
-	# starts the threads
+	var chunk_loading_thread:Thread = _player_data[player].chunk_loading_thread
+	#var chunk_removal_thread:Thread = _player_data[player].chunk_removal_thread
+	# wait for threads with first start check
+	if chunk_loading_thread.is_started():
+		print(chunk_loading_thread.is_alive())
+		chunk_loading_thread.wait_to_finish()
+	
+	# start the threads
 	_player_data[player].chunk_loading_thread.start(_thread_generate_terrain.bind(_player_data[player]))
 	#_player_data[player].chunk_removal_thread.start() # CONTINUE, implement unloading of chunks
 
@@ -184,12 +193,11 @@ func generate_terrain():
 		_trigger_chunk_loading(player)
 
 ## to be called as a thread, in generate_terrain().
-## CONTINUE: since getting player.global_position is NOT thread safe, move most of this code to an ~~~_process() loop~~~ area signal
-## so it can be thread safe and actually work.
 func _thread_generate_terrain(player_data:PlayerData):
 	var current_loading_position:Vector3 = player_data.last_loading_position
 	var chunks_to_generate = player_data.chunks_to_load
 	for chunk in chunks_to_generate:
+		#print(player_data.last_loading_position)
 		# should abort if the loading position changes since that's a new set of chunks to generate
 		var loading_position_changed:bool = player_data.last_loading_position != current_loading_position
 		var should_abort:bool = !_is_generating || loading_position_changed
