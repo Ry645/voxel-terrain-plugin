@@ -15,7 +15,7 @@ var _chunks:Array[VoxelChunk] = []
 var _noise = FastNoiseLite.new()
 var _loading_threads:Array[Thread] = []
 var _players:Array = []
-var _stop_generation:bool = true
+var _is_generating:bool = true
 
 #var _map_size:Vector3 = Vector3(128, 128, 128)
 var _render_distance:float = 256
@@ -33,12 +33,20 @@ func _ready() -> void:
 
 #endregion Setup
 
+#region Process
+
+func _process(delta: float) -> void:
+	pass
+
+
+
+#endregion
 
 #region Terrain Generation
 
 ## generates the terrain, forgoing freeing of existing chunks.
 func generate_terrain():
-	set_stop_generation(false)
+	_is_generating = true
 	
 	for i in range(_players.size()):
 		_loading_threads[i].start(_thread_generate_terrain.bind(_players[i] as Node3D))
@@ -47,15 +55,18 @@ func generate_terrain():
 ## CONTINUE: since getting player.global_position is NOT thread safe, move most of this code to a _process() loop
 ## so it can be thread safe and actually work.
 func _thread_generate_terrain(player:Node3D):
+	# determine what chunks to generate and remove inside of the _process() loop using chunks_to_generate and _chunks
+	# generate and remove the chunks in their own separate threads
 	const _CHUNK_ZONE_FACTOR = 0.25
 	
-	while !_stop_generation:
+	while _is_generating:
 		var last_player_position:Vector3 = player.global_position
+		# ****************************** CONTINUE MAKE THIS A DICTIONARY (to find chunks)
 		var chunks_to_generate:Array[Vector3] = _find_surrounding_chunks(last_player_position, _render_distance)
 		
 		for chunk in chunks_to_generate:
 			# cut it early
-			if _stop_generation:
+			if !_is_generating:
 				return
 			
 			var chunk_position:Vector3 = chunk * _chunk_size
@@ -68,7 +79,7 @@ func _thread_generate_terrain(player:Node3D):
 		# checks if player is outside radius, but with -1 so they can't break it
 		# meant to pause generation until the player exits the radius
 		while !(last_player_position.distance_to(player.global_position) > _render_distance * _CHUNK_ZONE_FACTOR - 1):
-			if _stop_generation:
+			if !_is_generating:
 				return
 			# WARNING: might crash since interacting with the scene tree
 			await get_tree().create_timer(1.0).timeout
@@ -148,9 +159,10 @@ func set_terrain_scope(terrain_scope:float):
 func set_colors(colors:Array[Color]):
 	_colors = colors
 
-## sets whether the generation threads should end the generation of chunks and wait_to_finish()
-func set_stop_generation(stop_generation:bool):
-	_stop_generation = stop_generation
+## stops world generation.
+## sets whether the generation threads should end the generation of chunks and wait_to_finish().
+func stop_generation():
+	_is_generating = false
 
 #endregion
 
