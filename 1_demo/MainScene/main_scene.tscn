@@ -88,6 +88,8 @@ text = "Scope"
 [node name="TextEdit" parent="WorldParams/TerrainScope" index="1"]
 text = "1.0"
 
+[node name="Area3D" type="Area3D" parent="."]
+
 [connection signal="gui_input" from="UnfocusTextEdit" to="." method="_on_unfocus_text_edit_gui_input" flags=18]
 [connection signal="pressed" from="GenerateButton" to="." method="_on_generate_button_pressed"]
 [connection signal="text_changed" from="WorldParams/Size/TextEdit" to="." method="_on_text_edit_text_changed" binds= ["map_size"]]

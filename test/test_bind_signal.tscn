@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3 uid="uid://4dynnd5382dd"]
+
+[ext_resource type="Script" uid="uid://bp87cby2hs3rh" path="res://test/test_bind_signal.gd" id="1_boui2"]
+
+[node name="test_bind_signal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_boui2")
+
+[node name="Button" type="Button" parent="."]
+layout_mode = 0
+offset_left = 402.0
+offset_top = 201.0
+offset_right = 807.0
+offset_bottom = 441.0
+toggle_mode = true

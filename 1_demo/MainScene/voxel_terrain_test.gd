@@ -6,12 +6,7 @@ extends "res://addons/voxel_terrain/VoxelTerrain/voxel_terrain.gd"
 ## cleaning up all existing chunks and adding in new ones.
 func regenerate_terrain():
 	# end generation early
-	set_stop_generation(true)
-	
-	# prevents unnecessary wait for first generate
-	for thread in _loading_threads:
-		if _loading_threads[0].is_started():
-			_loading_threads[0].wait_to_finish()
+	stop_generation()
 	
 	remove_terrain()
 	generate_terrain()
