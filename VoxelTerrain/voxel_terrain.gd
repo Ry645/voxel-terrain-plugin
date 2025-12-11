@@ -13,8 +13,7 @@ class_name VoxelTerrain
 var _chunk_size:int = 32
 var _chunks:Array[VoxelChunk] = []
 var _noise = FastNoiseLite.new()
-var _loading_threads:Array[Thread] = []
-var _players:Array = []
+var _player_data:Dictionary[Node3D, PlayerData] = {}
 var _is_generating:bool = true
 
 #var _map_size:Vector3 = Vector3(128, 128, 128)
@@ -23,22 +22,142 @@ var _cut_off:float = -0.75
 var _terrain_scope:float = 1.0
 var _colors:Array[Color]
 
+## data structure meant to contain chunks
+class PlayerData:
+	## if the player leaves this area, the chunks will update to follow the player.
+	var loading_threshold:Area3D
+	## important so the threads can understand if their chunks to load have changed.
+	## REFACTOR NOTICE: On the surface, this member could be replaced by loading_threshold.global_position.
+	## However, last_loading_position is used by threads.
+	## Replacing it with loading_threshold.global_position is NOT thread safe.
+	## Do not repurpose last_loading_position with loading_threshold.global_position. It WILL cause an ERROR.
+	var last_loading_position:Vector3
+	## the chunks to load within the player's render distance.
+	var chunks_to_load:Dictionary[Vector3, Variant.Type]
+	## the chunks to remove outside the player's render distance.
+	var chunks_to_remove:Dictionary[Vector3, Variant.Type]
+	var chunk_loading_thread:Thread
+	var chunk_removal_thread:Thread
+	
+	func init_threads(loading_thread:Thread, removal_thread:Thread):
+		chunk_loading_thread = loading_thread
+		chunk_removal_thread = removal_thread
+	
+	func init_chunks_to_load_and_remove(load:Dictionary[Vector3, Variant.Type], remove:Dictionary[Vector3, Variant.Type]):
+		chunks_to_load = load
+		chunks_to_remove = remove
+
 #region Setup
 
 func _ready() -> void:
-	_players = get_tree().get_nodes_in_group("player")
-	# setting up separate chunk loading threads for each player
-	for player in _players:
-		_loading_threads.append(Thread.new())
+	_setup_player_data()
+
+## sets up threading for players and puts them in _player_data
+func _setup_player_data():
+	var players:Array = get_tree().get_nodes_in_group("player")
+	# setting up players
+	for player in players:
+		var new_player:PlayerData = PlayerData.new()
+		new_player.init_threads(Thread.new(), Thread.new())
+		_player_data[player] = new_player
 
 #endregion Setup
 
-#region Process
+#region Find Chunks
 
-func _process(delta: float) -> void:
-	pass
+## triggers chunk loading for a specific player in the player's location.
+## should happen when a player leaves the loading threshold area,
+## or when terrain generation starts.
+func _trigger_chunk_loading(player:Node3D):
+	_player_data[player].last_loading_position = player.global_position
+	var surrounding_chunks:Dictionary[Vector3, Variant] = _find_surrounding_chunks(_player_data[player].last_loading_position, _render_distance)
+	var chunks_to_load:Dictionary[Vector3, Variant] = _find_chunks_to_load(surrounding_chunks)
+	var chunks_to_remove:Dictionary[Vector3, Variant] = _find_chunks_to_remove(surrounding_chunks)
+	_player_data[player].init_chunks_to_load_and_remove(chunks_to_load, chunks_to_remove)
+	
+	_update_loading_threshold(player)
+	_start_chunk_threads(player)
 
+func _on_loading_threshold_exited(possible_player:Node3D, threshold_area:Area3D):
+	#if node.is_in_group("player"):
+	if possible_player.get_parent() is Camera3D: # HACK TEST
+		var player:Node3D = possible_player.get_parent() # HACK TEST
+		_trigger_chunk_loading(player)
 
+## returns an array of chunks (Vector3s) that surround a certain point
+func _find_surrounding_chunks(point: Vector3, radius: float) -> Dictionary[Vector3, Variant.Type]:
+	var surrounding_chunks:Array[Vector3] = []
+	var chunk_range:int = int(radius) / _chunk_size
+	
+	# finds the chunks in the bounding sphere of a radius around the point
+	for x in range(chunk_range):
+		for y in range(chunk_range):
+			for z in range(chunk_range):
+				var chunk_possibly_in_radius = Vector3(x, y, z)
+				if chunk_possibly_in_radius.distance_to(point) < radius:
+					surrounding_chunks.append(chunk_possibly_in_radius)
+	
+	# sorts based on distance to point
+	surrounding_chunks.sort_custom(func(vec1:Vector3, vec2:Vector3): return vec1.distance_to(point) < vec2.distance_to(point))
+	# converts to dictionary (needed sort custom on arrays)
+	var result:Dictionary[Vector3, Variant.Type] = {}
+	for chunk in surrounding_chunks:
+		result[chunk] = 0
+	
+	return result
+
+## finds previous chunks to queue for loading.
+func _find_chunks_to_load(surrounding_chunks:Dictionary) -> Dictionary[Vector3, Variant.Type]:
+	# find chunks that haven't loaded yet inside the render distance
+	var result:Dictionary
+	# get anything in surrounding_chunks that is not in _chunks
+	for chunk in surrounding_chunks.keys():
+		if !_chunks.has(chunk):
+			result[chunk] = null
+	return result
+
+## finds previous chunks to queue for removal.
+func _find_chunks_to_remove(surrounding_chunks:Dictionary) -> Dictionary[Vector3, Variant.Type]:
+	# removing chunks outside of render distance
+	var result:Dictionary
+	# get anything in _chunks that is not in surrounding_chunks
+	for chunk in _chunks:
+		if !surrounding_chunks.has(chunk):
+			result[chunk] = null
+	return result
+
+## dictates how far the player must move to make a new set of chunks to load.
+## based on the render distance.
+const _CHUNK_ZONE_FACTOR = 0.25
+## updates the location of the loading threshold or creates a new one if not created.
+## resets its size to the player's render distance.
+func _update_loading_threshold(player:Node3D):
+	var loading_threshold = _player_data[player].loading_threshold
+	if loading_threshold == null:
+		# creates the threshold and connects its area_exited signal to _on_loading_threshold_exited()
+		# creation part
+		loading_threshold = Area3D.new()
+		var collision_shape:CollisionShape3D = CollisionShape3D.new()
+		collision_shape.shape = SphereShape3D.new()
+		loading_threshold.add_child(collision_shape)
+		
+		# connect signal part
+		(loading_threshold.body_exited as Signal).connect(_on_loading_threshold_exited.bind(loading_threshold))
+		# put into scene tree
+		add_child(loading_threshold)
+		# just in case the top line doesn't store a reference
+		_player_data[player].loading_threshold = loading_threshold
+	
+	# sets radius
+	loading_threshold.find_child("CollisionShape3D").shape.radius = _render_distance * _CHUNK_ZONE_FACTOR
+	# brings to player
+	loading_threshold.global_position = player.global_position
+
+## starts threads with the purpose of loading and removing chunks.
+func _start_chunk_threads(player:Node3D):
+	# starts the threads
+	_player_data[player].chunk_loading_thread.start(_thread_generate_terrain.bind(_player_data[player]))
+	#_player_data[player].chunk_removal_thread.start() # CONTINUE, implement unloading of chunks
 
 #endregion
 
@@ -47,45 +166,26 @@ func _process(delta: float) -> void:
 ## generates the terrain, forgoing freeing of existing chunks.
 func generate_terrain():
 	_is_generating = true
-	
-	for i in range(_players.size()):
-		_loading_threads[i].start(_thread_generate_terrain.bind(_players[i] as Node3D))
+	# triggers loading for all players
+	for player in _player_data.keys():
+		_trigger_chunk_loading(player)
 
 ## to be called as a thread, in generate_terrain().
-## CONTINUE: since getting player.global_position is NOT thread safe, move most of this code to a _process() loop
+## CONTINUE: since getting player.global_position is NOT thread safe, move most of this code to an ~~~_process() loop~~~ area signal
 ## so it can be thread safe and actually work.
-func _thread_generate_terrain(player:Node3D):
-	# determine what chunks to generate and remove inside of the _process() loop using chunks_to_generate and _chunks
-	# generate and remove the chunks in their own separate threads
-	const _CHUNK_ZONE_FACTOR = 0.25
-	
-	while _is_generating:
-		var last_player_position:Vector3 = player.global_position
-		# ****************************** CONTINUE MAKE THIS A DICTIONARY (to find chunks)
-		var chunks_to_generate:Array[Vector3] = _find_surrounding_chunks(last_player_position, _render_distance)
+func _thread_generate_terrain(player_data:PlayerData):
+	var current_loading_position:Vector3 = player_data.last_loading_position
+	var chunks_to_generate = player_data.chunks_to_load
+	for chunk in chunks_to_generate:
+		# should abort if the loading position changes since that's a new set of chunks to generate
+		var loading_position_changed:bool = player_data.last_loading_position != current_loading_position
+		var should_abort:bool = !_is_generating || loading_position_changed
+		# abort if needed
+		if should_abort:
+			return
 		
-		for chunk in chunks_to_generate:
-			# cut it early
-			if !_is_generating:
-				return
-			
-			var chunk_position:Vector3 = chunk * _chunk_size
-			_generate_chunk(chunk_position)
-			
-			# checks if player is outside radius
-			if last_player_position.distance_to(player.global_position) > _render_distance * _CHUNK_ZONE_FACTOR:
-				break # to go to while loop
-		
-		# checks if player is outside radius, but with -1 so they can't break it
-		# meant to pause generation until the player exits the radius
-		while !(last_player_position.distance_to(player.global_position) > _render_distance * _CHUNK_ZONE_FACTOR - 1):
-			if !_is_generating:
-				return
-			# WARNING: might crash since interacting with the scene tree
-			await get_tree().create_timer(1.0).timeout
-		
-		# the while loop exiting means that the player exited the radius,
-		# so restart the process of finding chunks to generate back at the top of the loop
+		var chunk_position:Vector3 = chunk * _chunk_size
+		_generate_chunk(chunk_position)
 
 ## generates and loads in a chunk.
 func _generate_chunk(chunk_position:Vector3):
@@ -116,24 +216,6 @@ func _generate_voxel(chunk:VoxelChunk, voxel_position:Vector3):
 			#chunk.set_voxel(voxel_position, _colors[0])
 		#else:
 			#chunk.set_voxel(voxel_position, _colors[1])
-
-## returns an array of chunks (Vector3s) that surround a certain point
-func _find_surrounding_chunks(point: Vector3, radius: float) -> Array[Vector3]:
-	var surrounding_chunks:Array[Vector3] = []
-	var chunk_range:int = int(radius) / _chunk_size
-	
-	# finds the chunks in the bounding sphere of a radius around the point
-	for x in range(chunk_range):
-		for y in range(chunk_range):
-			for z in range(chunk_range):
-				var chunk_to_test = Vector3(x, y, z)
-				if chunk_to_test.distance_to(point) < radius:
-					surrounding_chunks.append(chunk_to_test)
-	
-	# sorts based on distance to point
-	surrounding_chunks.sort_custom(func(vec1:Vector3, vec2:Vector3): return vec1.distance_to(point) < vec2.distance_to(point))
-	
-	return surrounding_chunks
 
 ## sets the cut off value for world generation.
 ## this value determines the thickness of the voxels present in the terrain.
@@ -168,5 +250,6 @@ func stop_generation():
 
 func _exit_tree() -> void:
 	# cleanup of threads, common courtesy
-	for thread in _loading_threads:
-		thread.wait_to_finish()
+	for player_data:PlayerData in _player_data.values():
+		player_data.chunk_loading_thread.wait_to_finish()
+		player_data.chunk_removal_thread.wait_to_finish()
