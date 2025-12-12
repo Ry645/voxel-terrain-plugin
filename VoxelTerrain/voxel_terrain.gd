@@ -172,11 +172,18 @@ func _update_loading_threshold(player:Node3D):
 func _start_chunk_threads(player:Node3D):
 	var chunk_loading_thread:Thread = _player_data[player].chunk_loading_thread
 	#var chunk_removal_thread:Thread = _player_data[player].chunk_removal_thread
+	# store last player position to check later (FIXED if the player is going really fast)
+	var last_player_position:Vector3 = _player_data[player].last_loading_position
 	# wait for threads with first start check
 	if chunk_loading_thread.is_started():
-		print(chunk_loading_thread.is_alive())
+		for i in range(10): #HACK crashes if i don't wait this way, not sure why
+			if !chunk_loading_thread.is_alive():
+				break
+			else:
+				await get_tree().process_frame
 		chunk_loading_thread.wait_to_finish()
-	
+	if last_player_position != _player_data[player].last_loading_position:
+		return # this only happens if the player is going so fast that they keep triggering this function over and over again
 	# start the threads
 	_player_data[player].chunk_loading_thread.start(_thread_generate_terrain.bind(_player_data[player]))
 	#_player_data[player].chunk_removal_thread.start() # CONTINUE, implement unloading of chunks
@@ -200,9 +207,9 @@ func _thread_generate_terrain(player_data:PlayerData):
 		#print(player_data.last_loading_position)
 		# should abort if the loading position changes since that's a new set of chunks to generate
 		var loading_position_changed:bool = player_data.last_loading_position != current_loading_position
-		var should_abort:bool = !_is_generating || loading_position_changed
+		var should_exit:bool = !_is_generating || loading_position_changed
 		# abort if needed
-		if should_abort:
+		if should_exit:
 			return
 		
 		var chunk_position:Vector3 = chunk * _chunk_size
