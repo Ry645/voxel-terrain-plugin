@@ -88,24 +88,43 @@ func _on_loading_threshold_exited(possible_player:Node3D, threshold_area:Area3D)
 ## returns an array of chunks (Vector3s) that surround a certain point
 func _find_surrounding_chunks(point: Vector3, radius: float) -> Dictionary[Vector3, Variant]:
 	var surrounding_chunks:Array[Vector3] = []
-	var chunk_range:int = int(radius) / _chunk_size
+	var render_diameter:int = int(radius * 2) / _chunk_size
+	var chunk_range_start:int = (render_diameter / 2) * -1
+	var chunk_range_end:int = render_diameter + chunk_range_start
 	
 	# finds the chunks in the bounding sphere of a radius around the point
-	for x in range(chunk_range):
-		for y in range(chunk_range):
-			for z in range(chunk_range):
-				var chunk_possibly_in_radius = Vector3(x, y, z)
-				if chunk_possibly_in_radius.distance_to(point) < radius:
+	for x in range(chunk_range_start, chunk_range_end):
+		for y in range(chunk_range_start, chunk_range_end):
+			for z in range(chunk_range_start, chunk_range_end):
+				var chunk_possibly_in_radius = Vector3(x, y, z) + _get_chunk_from_point(point, _chunk_size)
+				var chunk_location:Vector3 = chunk_possibly_in_radius * _chunk_size
+				if chunk_location.distance_to(point) < radius:
 					surrounding_chunks.append(chunk_possibly_in_radius)
 	
-	# sorts based on distance to point
-	surrounding_chunks.sort_custom(func(vec1:Vector3, vec2:Vector3): return vec1.distance_to(point) < vec2.distance_to(point))
-	# converts to dictionary (needed sort custom on arrays)
+	# converts to dictionary TODO just start as dictionary
 	var result:Dictionary[Vector3, Variant] = {}
 	for chunk in surrounding_chunks:
 		result[chunk] = 0
 	
+	#print(surrounding_chunks)
+	_test_y_values(surrounding_chunks)
+	
 	return result
+
+static func _test_y_values(chunks_to_test):
+	if chunks_to_test is Dictionary:
+		chunks_to_test = chunks_to_test.keys()
+	var y_values:Dictionary[float, int] = {}
+	for chunk in chunks_to_test:
+		if y_values.has(chunk.y):
+			y_values[chunk.y] += 1
+		else:
+			y_values[chunk.y] = 1
+	print(y_values)
+
+static func _get_chunk_from_point(point:Vector3, chunk_size:float) -> Vector3:
+	var chunk:Vector3 = Vector3(Vector3i(point / chunk_size))
+	return chunk
 
 ## finds previous chunks to queue for loading.
 func _find_chunks_to_load(surrounding_chunks:Dictionary) -> Dictionary[Vector3, Variant]:
@@ -202,7 +221,10 @@ func generate_terrain():
 ## to be called as a thread, in generate_terrain().
 func _thread_generate_terrain(player_data:PlayerData):
 	var current_loading_position:Vector3 = player_data.last_loading_position
-	var chunks_to_generate = player_data.chunks_to_load
+	var chunks_to_generate:Array = player_data.chunks_to_load.keys()
+	# sorts based on distance to player_chunk
+	var player_chunk:Vector3 = _get_chunk_from_point(player_data.last_loading_position, _chunk_size)
+	chunks_to_generate.sort_custom(func(vec1:Vector3, vec2:Vector3): return vec1.distance_to(player_chunk) < vec2.distance_to(player_chunk))
 	for chunk in chunks_to_generate:
 		#print(player_data.last_loading_position)
 		# should abort if the loading position changes since that's a new set of chunks to generate
