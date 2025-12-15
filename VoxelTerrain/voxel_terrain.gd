@@ -1,13 +1,4 @@
 ## Handles terrain generation with voxels. 
-"""
-TODO issues:
-	lag spike when each chunk loads in
-	world generation needs to finish before restart (crashes otherwise)
-	not player centered
-	slow with larger world sizes
-	terrain gen not very controllable with input parameters
-"""
-# CONTINUE BUG bugs: terrain generates away from the camera and waiting for the thread to finish doesn't work as intended
 extends Node3D
 class_name VoxelTerrain
 
@@ -31,7 +22,7 @@ class PlayerData:
 	## REFACTOR NOTICE: On the surface, this member could be replaced by loading_threshold.global_position.
 	## However, last_loading_position is used by threads.
 	## Replacing it with loading_threshold.global_position is NOT thread safe.
-	## Do not repurpose last_loading_position with loading_threshold.global_position. It WILL cause an ERROR.
+	## Do not repurpose last_loading_position using loading_threshold.global_position. It WILL cause an ERROR.
 	var last_loading_position:Vector3
 	## the chunks to load within the player's render distance.
 	var chunks_to_load:Dictionary[Vector3, Variant]
@@ -106,21 +97,7 @@ func _find_surrounding_chunks(point: Vector3, radius: float) -> Dictionary[Vecto
 	for chunk in surrounding_chunks:
 		result[chunk] = 0
 	
-	#print(surrounding_chunks)
-	_test_y_values(surrounding_chunks)
-	
 	return result
-
-static func _test_y_values(chunks_to_test):
-	if chunks_to_test is Dictionary:
-		chunks_to_test = chunks_to_test.keys()
-	var y_values:Dictionary[float, int] = {}
-	for chunk in chunks_to_test:
-		if y_values.has(chunk.y):
-			y_values[chunk.y] += 1
-		else:
-			y_values[chunk.y] = 1
-	print(y_values)
 
 static func _get_chunk_from_point(point:Vector3, chunk_size:float) -> Vector3:
 	var chunk:Vector3 = Vector3(Vector3i(point / chunk_size))
