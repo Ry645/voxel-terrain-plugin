@@ -1,0 +1,8 @@
+PERFORMANCE:
+
+fps hovers around 70
+18 chunks per second (too slow)
+
+PROFILING:
+
+adding child:

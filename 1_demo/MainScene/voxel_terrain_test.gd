@@ -17,3 +17,29 @@ func remove_terrain():
 		chunk.queue_free()
 	_chunks.clear()
 #endregion
+
+var chunks_generated:int = 0
+var seconds:float = 0
+## generates and loads in a chunk.
+func _generate_chunk(chunk_position:Vector3):
+	var chunk = VoxelChunk.new()
+	_chunks.append(chunk)
+	
+	# loops through all voxels in the chunk
+	for x in range(_chunk_size):
+		for y in range(_chunk_size):
+			for z in range(_chunk_size):
+				var voxel_position:Vector3 = Vector3(x, y, z) + chunk_position
+				_generate_voxel(chunk, voxel_position)
+	
+	# after voxels added, generates the mesh and adds it to the scene tree (thread safe)
+	chunk.generate_mesh()
+	chunks_generated +=1
+	add_child.call_deferred(chunk)
+
+func _process(delta: float) -> void:
+	seconds += delta
+
+func _ready() -> void:
+	super._ready()
+	Performance.add_custom_monitor("time/chunks_per_second", func(): return chunks_generated / seconds)

@@ -10,11 +10,11 @@ extends Node3D
 
 func _ready() -> void:
 	setWorldParamText()
+	regenerate_terrain()
 
 func _on_generate_button_pressed() -> void:
 	setWorldParamText()
 	regenerate_terrain()
-
 
 func regenerate_terrain():
 	#$VoxelTerrain.set_map_size(Vector3(map_size, map_size, map_size))
