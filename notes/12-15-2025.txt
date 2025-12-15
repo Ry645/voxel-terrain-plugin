@@ -1,8 +1,27 @@
-PERFORMANCE:
+PERFORMANCE PROFILING:
 
-fps hovers around 70
-18 chunks per second (too slow)
+template:
+	FPS: 
+	CPS: 
 
-PROFILING:
+everything normal:
+	FPS: 70
+	CPS (Chunks Per Second): 18
 
-adding child:
+no add child (no effect):
+	FPS: 70
+	CPS: 18
+
+no add child and no gen mesh:
+	FPS: 72 
+		doesn't fluctuate much; exactly half screen's refresh rate of 144, so it could go higher
+	CPS: 37
+		goes down as more chunks are "loaded"
+
+assuming add child and gen mesh exist now
+no collision generation:
+	FPS: 72
+	CPS: 22
+
+
+all in all: it really doesn't matter
