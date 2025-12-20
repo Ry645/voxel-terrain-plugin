@@ -1,6 +1,6 @@
 ## a chunk of voxels.
 extends StaticBody3D
-class_name VoxelChunk
+class_name VoxelChunkGD
 
 var _voxel_data: Dictionary[Vector3, Variant] = {}
 

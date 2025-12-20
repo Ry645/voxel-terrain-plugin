@@ -1,4 +1,4 @@
-extends VoxelChunk
+extends VoxelChunkGD
 class_name TestVoxelChunk
 
 ## initializes all needed objects for rendering this chunk's mesh.

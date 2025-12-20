@@ -1,9 +1,9 @@
 ## Handles terrain generation with voxels. 
 extends Node3D
-class_name VoxelTerrain
+class_name VoxelTerrainGD
 
 var _chunk_size:int = 32
-var _chunks:Array[VoxelChunk] = []
+var _chunks:Array[VoxelChunkGD] = []
 var _noise = FastNoiseLite.new()
 var _player_data:Dictionary[Node3D, PlayerData] = {}
 var _is_generating:bool = true
@@ -216,7 +216,7 @@ func _thread_generate_terrain(player_data:PlayerData):
 
 ## generates and loads in a chunk.
 func _generate_chunk(chunk_position:Vector3):
-	var chunk = VoxelChunk.new()
+	var chunk = VoxelChunkGD.new()
 	_chunks.append(chunk)
 	
 	# loops through all voxels in the chunk
@@ -233,7 +233,7 @@ func _generate_chunk(chunk_position:Vector3):
 ## the logic behind generating a single voxel inside of a chunk of terrain.
 ## OVERRIDE this function in an inherited script to change its behavior.
 ## otherwise, this function performs default behavior.
-func _generate_voxel(chunk:VoxelChunk, voxel_position:Vector3):
+func _generate_voxel(chunk:VoxelChunkGD, voxel_position:Vector3):
 	# TODO: temporary generation calculation, will improve later
 	var noise_sample_location:Vector3 = voxel_position * _terrain_scope
 	var rand = _noise.get_noise_3dv(noise_sample_location)
