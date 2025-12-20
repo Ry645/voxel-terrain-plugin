@@ -5,3 +5,6 @@ demo/.godot/
 /demo/notes/tempPlanning.txt
 *.tmp
 demo/addons/
+/demo/bin/
+.sconsign.dblite
+*.windows.template_debug.x86_64.obj
