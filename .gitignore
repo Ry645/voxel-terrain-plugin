@@ -1,6 +1,7 @@
 # Godot 4+ specific ignores
-.godot/
-/android/
-/exports/
-/notes/tempPlanning.txt
+demo/.godot/
+/demo/android/
+/demo/exports/
+/demo/notes/tempPlanning.txt
 *.tmp
+demo/addons/
