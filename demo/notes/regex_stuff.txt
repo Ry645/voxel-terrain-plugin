@@ -1,0 +1,23 @@
+Documentation:
+## (.*)
+/**
+ * $1
+ */
+
+Dictionary values:
+\t(.*):(.*),
+	{$1,$2},
+
+Dictionary stuff:
+ (.*):Dictionary\[(.*), (.*)\]
+ std::unordered_map<$2, $3> $1
+
+Function conversion without return type:
+func (.*)\((.*)\):((\n\t.*)+)
+void VoxelChunk::$1($2) {$3
+}
+
+Function conversion with return type:
+func (.*)\((.*)\) -> (.*):((\n\t.*)+)
+$3 VoxelChunk::$1($2) {$4
+}

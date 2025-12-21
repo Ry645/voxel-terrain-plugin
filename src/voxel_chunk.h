@@ -4,6 +4,9 @@
 
 namespace godot {
 
+/**
+ * a chunk of voxels.
+ */
 class VoxelChunk : public StaticBody3D {
 	GDCLASS(VoxelChunk, StaticBody3D)
 
