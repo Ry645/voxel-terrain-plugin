@@ -1,0 +1,4 @@
+https://www.youtube.com/watch?v=dQ7KHq3DeQo&list=PLhixpuPeRv9aDdsZbhTpsXguYRvMgyVQ-&index=14
+
+typed array
+Object::cast_to<Timer>(the_node);

@@ -1,0 +1,19 @@
+https://www.youtube.com/watch?v=xswopAErf0Y&list=PLhixpuPeRv9aDdsZbhTpsXguYRvMgyVQ-&index=7
+
+// Variant is 24 bytes of literally anything
+
+// all valid statements:
+Variant a;
+a = 2;
+a = false;
+a = "Hello";
+a = 2;
+// this is also valid:
+int b = a;
+// remember, operator overloading exists and works with this
+auto type = a.get_type(); // auto is basically "I ain't typing all that" for a class
+String type_name = Variant::get_type_name(type);
+
+// YES! THAT'S IT!
+Variant player_data_variant = (**_player_data)[player];
+Ref<PlayerData> player_data = cast_to<PlayerData>(player_data_variant);

@@ -1,0 +1,24 @@
+https://www.youtube.com/watch?v=TjJSLrjUizA&list=PLhixpuPeRv9aDdsZbhTpsXguYRvMgyVQ-&index=8
+
+not new, memnew
+not delete, memdelete
+
+not just pointers
+USE REF
+
+ImageTexture * texture = memnew(ImageTexture);
+Ref<ImageTexture> tex(texture);
+
+OR
+Ref<ImageTexture> tex(memnew(ImageTexture));
+
+UtilityFunctions::print(tex->get_reference_count()); // prints 1
+Ref<ImageTexture> tex2 = tex
+UtilityFunctions::print(tex->get_reference_count()); // prints 2
+
+// to assign to null, just:
+tex2.unref(); 
+
+// does it work with std::vector and std::unordered_map?
+Ref<std::unordered_map>
+// Answer: it doesn't, needs to be of type RefCounted
