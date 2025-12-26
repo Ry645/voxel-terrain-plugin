@@ -1,7 +1,7 @@
 #include "register_types.h"
 
-#include "voxel_terrain.h"
-#include "voxel_chunk.h"
+#include "voxel_terrain.hpp"
+#include "voxel_chunk.hpp"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>

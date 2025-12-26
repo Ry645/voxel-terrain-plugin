@@ -123,7 +123,7 @@ public:
 // TODO: currently determined by height, but subject to customization in the future 
 	void set_terrain_scope(double terrain_scope);
 // sets whether the generation threads should end the generation of chunks and wait_to_finish().
-	void set_colors(Array * colors);
+	void set_colors(Array colors);
 
 //endregion
 	void stop_generation();

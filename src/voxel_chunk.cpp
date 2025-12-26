@@ -1,175 +1,138 @@
-#include "voxel_chunk.h"
+
+#include "voxel_chunk.hpp"
+
+#include <godot_cpp/core/object.hpp>
 #include <godot_cpp/core/class_db.hpp>
-
-#include <godot_cpp/classes/mesh_instance3d.hpp>
-#include <godot_cpp/classes/material.hpp>
-#include <godot_cpp/classes/collision_shape3d.hpp>
-
-#include <unordered_map>
-#include <vector>
-
-using namespace godot;
-
-std::unordered_map<Vector3, Variant> _voxel_data;
-
-MeshInstance3D _voxel_mesh_instance;
-Material _voxel_material;
-CollisionShape3D _voxel_collision_shape;
-Array _voxel_surface_data;
-PackedVector3Array _voxel_vertices;
-PackedVector3Array _voxel_normals;
-PackedColorArray _voxel_colors;
-
-//region Constants
-enum Face {RIGHT, LEFT, TOP, BOTTOM, FRONT, BACK};
-
-const std::vector<Vector3> VOXEL_VERTEX_LOCATIONS = {
-	Vector3(-0.5, -0.5, 0.5),
-	Vector3(0.5, -0.5, 0.5),
-	Vector3(0.5, -0.5, -0.5),
-	Vector3(-0.5, -0.5, -0.5),
-	Vector3(-0.5, 0.5, 0.5),
-	Vector3(0.5, 0.5, 0.5),
-	Vector3(0.5, 0.5, -0.5),
-	Vector3(-0.5, 0.5, -0.5),
-};
-
-// peak coding
-const std::unordered_map<Face, std::vector<std::vector<int>>> VOXEL_FACE_VERTEX_INDICES = {
-	{LEFT, {{3, 7, 4},{3, 4, 0}}},
-	{RIGHT, {{1, 5, 6},{1, 6, 2}}},
-	{BOTTOM, {{3, 0, 1},{3, 1, 2}}},
-	{TOP, {{4, 7, 6},{4, 6, 5}}},
-	{BACK, {{2, 6, 7},{2, 7, 3}}},
-	{FRONT, {{0, 4, 5},{0, 5, 1}}},
-};
-
-const std::unordered_map<Face, Vector3> VOXEL_FACE_NORMALS = {
-	{LEFT, Vector3(-1, 0, 0)},
-	{RIGHT, Vector3(1, 0, 0)},
-	{BOTTOM, Vector3(0, -1, 0)},
-	{TOP, Vector3(0, 1, 0)},
-	{BACK, Vector3(0, 0, -1)},
-	{FRONT, Vector3(0, 0, 1)},
-};
-
-const std::unordered_map<Face, Color> VOXEL_DEBUG_FACE_COLORS = {
-	{LEFT, Color(0, 1, 1, 1)}, // CYAN
-	{RIGHT, Color(1, 0, 0, 1)}, // RED
-	{BOTTOM, Color(1, 0, 1, 1)}, // MAGENTA
-	{TOP, Color(0, 1, 0, 1)}, // GREEN
-	{BACK, Color(1, 1, 0, 1)}, // YELLOW
-	{FRONT, Color(0, 0, 1, 1)}, // BLUE
-};
-//endregion Constants
-
-
-void VoxelChunk::_bind_methods() {
-}
+#include <godot_cpp/variant/utility_functions.hpp>
+#include <godot_cpp/classes/shape3d.hpp>
+#include <godot_cpp/classes/concave_polygon_shape3d.hpp>
 
 VoxelChunk::VoxelChunk() {
-	// Initialize any variables here.
+    _voxel_data = memnew(Dictionary);
+    
+    _voxel_surface_data = memnew(Array);
+    _voxel_vertices = memnew(PackedVector3Array);
+    _voxel_normals = memnew(PackedVector3Array);
+    _voxel_colors = memnew(PackedColorArray);
 }
 
 VoxelChunk::~VoxelChunk() {
-	// Add your cleanup here.
+    memdelete<Dictionary>(_voxel_data);
+    
+    _voxel_material.unref();
+    memdelete<Array>(_voxel_surface_data);
+    memdelete<PackedVector3Array>(_voxel_vertices);
+    memdelete<PackedVector3Array>(_voxel_normals);
+    memdelete<PackedColorArray>(_voxel_colors);
 }
 
-/**
- * sets a voxel in this chunk to the associated data.
- */
-void VoxelChunk::set_voxel(voxel_position:Vector3, data) {
-	_voxel_data[voxel_position] = data
+void VoxelChunk::set_voxel(Vector3 voxel_position, Variant data) {
+    (*_voxel_data)[voxel_position] = data;
 }
 
-/**
- * generates this chunk's mesh.
- */
 void VoxelChunk::generate_mesh() {
-	// init in this method instead of _ready() to avoid interacting with the scene tree for threading purposes
-	_init_mesh()
-	
-	// cut short if no voxels exist, avoids error
-	if _voxel_data.size() <= 0:
-		return
-	
-	// prevent size = 0
-	_voxel_surface_data.resize(Mesh.ARRAY_MAX)
-	
-	var face_list:Array[Face] = [LEFT, RIGHT, BOTTOM, TOP, BACK, FRONT]
-	for voxel_position in _voxel_data.keys():
-		// checks if faces are covered based on what is in the _voxel_data array
-		for face in face_list:
-			if !_face_has_neighbor(_voxel_data, face, voxel_position):
-				_add_voxel_face(face, voxel_position, _voxel_data[voxel_position])
-	
-	_commit_array_mesh()
+    // init in this method instead of _ready() to avoid interacting with the scene tree for threading purposes
+    _init_mesh();
+
+    // cut short if no voxels exist, avoids error
+    if(_voxel_data->size() <= 0) {
+        return;
+    }
+
+    // prevent size = 0
+    _voxel_surface_data->resize(Mesh::ArrayType::ARRAY_MAX);
+
+    Face face_list[] = {Face::LEFT, Face::RIGHT, Face::BOTTOM, Face::TOP, Face::BACK, Face::FRONT};
+    for(Vector3 voxel_position : _voxel_data->keys()) {
+        // checks if faces are covered based on what is in the _voxel_data array
+        for(Face face : face_list) {
+            if(!_face_has_neighbor(_voxel_data, face, voxel_position)) {
+                _add_voxel_face(face, voxel_position, (*_voxel_data)[voxel_position]);
+            }
+        }
+    }
+
+    _commit_array_mesh();
 }
 
-/**
- * clears voxels and stored voxel data.
- */
+ArrayMesh * VoxelChunk::_get_voxel_array_mesh() {
+    return cast_to<ArrayMesh>(*_voxel_mesh_instance->get_mesh());
+}
+
 void VoxelChunk::clear_voxels() {
-	(_voxel_mesh_instance.mesh as ArrayMesh).clear_surfaces()
-	
-	// clear all arrays
-	for data_arr in [_voxel_data, _voxel_surface_data, _voxel_vertices, _voxel_normals, _voxel_colors]:
-		data_arr.clear()
+    ArrayMesh * voxel_array_mesh = _get_voxel_array_mesh();
+    voxel_array_mesh->clear_surfaces();
+
+    // clear all arrays
+    
+    for(Variant data_arr : Array {_voxel_data, _voxel_surface_data, _voxel_vertices, _voxel_normals, _voxel_colors}) {
+        data_arr.clear();
+    }
 }
 
-/**
- * initializes all needed objects for rendering this chunk's mesh.
- */
 void VoxelChunk::_init_mesh() {
-	_voxel_mesh_instance = MeshInstance3D.new()
-	_voxel_mesh_instance.mesh = ArrayMesh.new()
-	
-	// collision
-	_voxel_collision_shape = CollisionShape3D.new()
-	add_child(_voxel_collision_shape)
-	
-	// colors TEMP
-	_voxel_material = StandardMaterial3D.new()
-	_voxel_material.vertex_color_use_as_albedo = true
-	
-	add_child(_voxel_mesh_instance)
+    _voxel_mesh_instance = memnew(MeshInstance3D);
+    _voxel_mesh_instance->set_mesh(memnew(ArrayMesh));
+
+    // collision
+    _voxel_collision_shape = memnew(CollisionShape3D);
+    add_child(_voxel_collision_shape);
+
+    // colors TEMP
+    Ref<StandardMaterial3D> voxel_standard_material_3d(memnew(StandardMaterial3D));
+    voxel_standard_material_3d->set_flag(BaseMaterial3D::Flags::FLAG_ALBEDO_FROM_VERTEX_COLOR, true);
+    _voxel_material = voxel_standard_material_3d;
+
+    add_child(_voxel_mesh_instance);
 }
 
-/**
- * commits surface array data into the array mesh
- */
 void VoxelChunk::_commit_array_mesh() {
-	_voxel_surface_data[Mesh.ARRAY_VERTEX] = _voxel_vertices
-	_voxel_surface_data[Mesh.ARRAY_NORMAL] = _voxel_normals
-	_voxel_surface_data[Mesh.ARRAY_COLOR] = _voxel_colors
-	
-	(_voxel_mesh_instance.mesh as ArrayMesh).add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _voxel_surface_data)
-	_voxel_mesh_instance.set_surface_override_material(0, _voxel_material)
-	
-	// collision
-	_voxel_collision_shape.shape = _voxel_mesh_instance.mesh.create_trimesh_shape()
+    (*_voxel_surface_data)[Mesh::ArrayType::ARRAY_VERTEX] = _voxel_vertices;
+    (*_voxel_surface_data)[Mesh::ArrayType::ARRAY_NORMAL] = _voxel_normals;
+    (*_voxel_surface_data)[Mesh::ArrayType::ARRAY_COLOR] = _voxel_colors;
+
+    ArrayMesh * voxel_array_mesh = _get_voxel_array_mesh();
+    voxel_array_mesh->add_surface_from_arrays(Mesh::PrimitiveType::PRIMITIVE_TRIANGLES, *_voxel_surface_data);
+    _voxel_mesh_instance->set_surface_override_material(0, _voxel_material);
+
+    // collision
+    _voxel_collision_shape->set_shape(_voxel_mesh_instance->get_mesh()->create_trimesh_shape());
 }
 
-/**
- * adds a voxel face to the members of the voxel surface data array to commit to the array mesh.
- */
-void VoxelChunk::_add_voxel_face(face: Face, face_position: Vector3, color:Color) {
-	var face_vertex_indices = VOXEL_FACE_VERTEX_INDICES[face]
-	for triangle in face_vertex_indices:
-		for face_index in triangle:
-			_voxel_vertices.append(VOXEL_VERTEX_LOCATIONS[face_index] + face_position)
-			_voxel_normals.append(VOXEL_FACE_NORMALS[face])
-			_voxel_colors.append(color)
+void VoxelChunk::_add_voxel_face(Face face, Vector3 face_position, Color color) {
+    
+    Array face_vertex_indices = VOXEL_FACE_VERTEX_INDICES.at(face);
+    for(Array triangle : face_vertex_indices) {
+        for(int face_index : triangle) {
+            Vector3 face_location = VOXEL_VERTEX_LOCATIONS[face_index];
+            (*_voxel_vertices).append(face_location + face_position);
+            (*_voxel_normals).append(VOXEL_FACE_NORMALS.at(face));
+            (*_voxel_colors).append(color);
+        }
+    }
 }
 
-/**
- * returns whether or not face with voxel_position has the same location as another face
- */
-std::bool VoxelChunk::_face_has_neighbor(data: Dictionary[Vector3, Variant], face:Face, voxel_position:Vector3) {
-	// the function of adding the face normal is checking if there is a voxel adjacent to it
-	var neighbor_position = voxel_position + VOXEL_FACE_NORMALS[face]
-	if data.has(neighbor_position):
-		return true
-	else:
-		return false
+bool VoxelChunk::_face_has_neighbor(Dictionary * data, Face face, Vector3 voxel_position) {
+    // the function of adding the face normal is checking if there is a voxel adjacent to it
+    Vector3 neighbor_position = voxel_position + VOXEL_FACE_NORMALS.at(face);
+    if(data->has(neighbor_position)) {
+        return true;
+    } else {
+        return false;
+    }
 }
+
+void VoxelChunk::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("set_voxel", "voxel_position", "data"), &VoxelChunk::set_voxel);
+    ClassDB::bind_method(D_METHOD("generate_mesh"), &VoxelChunk::generate_mesh);
+    ClassDB::bind_method(D_METHOD("clear_voxels"), &VoxelChunk::clear_voxels);
+    
+    // enum exposing
+    ClassDB::bind_integer_constant(get_class_static(), _gde_constant_get_enum_name(RIGHT, "RIGHT"), "RIGHT", RIGHT);
+    ClassDB::bind_integer_constant(get_class_static(), _gde_constant_get_enum_name(LEFT, "LEFT"), "LEFT", LEFT);
+    ClassDB::bind_integer_constant(get_class_static(), _gde_constant_get_enum_name(TOP, "TOP"), "TOP", TOP);
+    ClassDB::bind_integer_constant(get_class_static(), _gde_constant_get_enum_name(BOTTOM, "BOTTOM"), "BOTTOM", BOTTOM);
+    ClassDB::bind_integer_constant(get_class_static(), _gde_constant_get_enum_name(FRONT, "FRONT"), "FRONT", FRONT);
+    ClassDB::bind_integer_constant(get_class_static(), _gde_constant_get_enum_name(BACK, "BACK"), "BACK", BACK);
+}
+
