@@ -5,7 +5,7 @@ class_name VoxelTerrainGD
 var _chunk_size:int = 32
 var _chunks:Array[VoxelChunkGD] = []
 var _noise = FastNoiseLite.new()
-var _player_data:Dictionary[Node3D, PlayerData] = {}
+var _player_data:Dictionary[Node3D, PlayerDataGD] = {}
 var _is_generating:bool = true
 
 #var _map_size:Vector3 = Vector3(128, 128, 128)
@@ -15,7 +15,7 @@ var _terrain_scope:float = 1.0
 var _colors:Array[Color]
 
 ## data structure meant to contain chunks
-class PlayerData:
+class PlayerDataGD:
 	## if the player leaves this area, the chunks will update to follow the player.
 	var loading_threshold:Area3D
 	## important so the threads can understand if their chunks to load have changed.
@@ -49,7 +49,7 @@ func _setup_player_data():
 	var players:Array = get_tree().get_nodes_in_group("player")
 	# setting up players
 	for player in players:
-		var new_player:PlayerData = PlayerData.new()
+		var new_player:PlayerDataGD = PlayerDataGD.new()
 		new_player.init_threads(Thread.new(), Thread.new())
 		_player_data[player] = new_player
 
@@ -196,7 +196,7 @@ func generate_terrain():
 		_trigger_chunk_loading(player)
 
 ## to be called as a thread, in generate_terrain().
-func _thread_generate_terrain(player_data:PlayerData):
+func _thread_generate_terrain(player_data:PlayerDataGD):
 	var current_loading_position:Vector3 = player_data.last_loading_position
 	var chunks_to_generate:Array = player_data.chunks_to_load.keys()
 	# sorts based on distance to player_chunk
@@ -278,6 +278,6 @@ func stop_generation():
 
 func _exit_tree() -> void:
 	# cleanup of threads, common courtesy
-	for player_data:PlayerData in _player_data.values():
+	for player_data:PlayerDataGD in _player_data.values():
 		player_data.chunk_loading_thread.wait_to_finish()
 		player_data.chunk_removal_thread.wait_to_finish()

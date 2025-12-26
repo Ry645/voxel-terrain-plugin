@@ -22,7 +22,7 @@ func regenerate_terrain():
 	$VoxelTerrain.set_terrain_scope(terrain_scope)
 	$VoxelTerrain.set_colors(colors)
 	
-	$VoxelTerrain.regenerate_terrain()
+	$VoxelTerrain.generate_terrain()
 
 
 func _on_text_edit_text_changed(new_text: String, variable_to_change: String) -> void:

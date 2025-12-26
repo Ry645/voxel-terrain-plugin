@@ -19,6 +19,10 @@ VoxelTerrain::PlayerData::~PlayerData() {
     memdelete<Dictionary>(chunks_to_remove);
 }
 
+void VoxelTerrain::PlayerData::_init() {
+    
+}
+
 void VoxelTerrain::PlayerData::init_threads(Ref<Thread> loading_thread, Ref<Thread> removal_thread) {
 	chunk_loading_thread = loading_thread;
 	chunk_removal_thread = removal_thread;

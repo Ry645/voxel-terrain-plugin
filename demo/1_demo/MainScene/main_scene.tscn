@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bcwmitno35muc" path="res://1_demo/MainScene/main_scene.gd" id="1_6v8f4"]
 [ext_resource type="Script" uid="uid://8t6p6kvfth05" path="res://1_demo/MainScene/updated_freelook.gd" id="1_amiyl"]
-[ext_resource type="Script" uid="uid://bviojwcme8tnk" path="res://1_demo/MainScene/voxel_terrain_test.gd" id="3_35de3"]
+[ext_resource type="Script" uid="uid://bbhip0fapbchd" path="res://1_demo/MainScene/tool_voxel_terrain.gd" id="3_amiyl"]
 [ext_resource type="PackedScene" uid="uid://nrlphhu4bxps" path="res://1_demo/MainScene/worldParam.tscn" id="6_35de3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_amiyl"]
@@ -41,9 +41,8 @@ script = ExtResource("1_amiyl")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Camera3D/StaticBody3D"]
 shape = SubResource("SphereShape3D_amiyl")
 
-[node name="VoxelTerrain" type="Node3D" parent="."]
-script = ExtResource("3_35de3")
-metadata/_custom_type_script = "uid://j6t4388prhmf"
+[node name="VoxelTerrain" type="VoxelTerrain" parent="."]
+script = ExtResource("3_amiyl")
 
 [node name="UnfocusTextEdit" type="Control" parent="."]
 layout_mode = 3

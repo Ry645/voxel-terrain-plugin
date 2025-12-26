@@ -21,7 +21,7 @@ class VoxelTerrain : public Node3D {
 	GDCLASS(VoxelTerrain, Node3D);
 public:
     class PlayerData : public RefCounted {
-        GDCLASS(PlayerData, Object);
+        GDCLASS(PlayerData, RefCounted);
     public:
         // if the player leaves this area, the chunks will update to follow the player.
         Area3D * loading_threshold;
@@ -43,6 +43,7 @@ public:
         
         PlayerData();
         ~PlayerData();
+        void _init();
 
         void init_threads(Ref<Thread> loading_thread, Ref<Thread> removal_thread);
 
