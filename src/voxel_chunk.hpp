@@ -21,15 +21,15 @@ class VoxelChunk : public StaticBody3D {
 	GDCLASS(VoxelChunk, StaticBody3D);
 
 protected:
-	Dictionary * _voxel_data;
+	Dictionary _voxel_data = Dictionary();
 
-	MeshInstance3D * _voxel_mesh_instance;
-	Ref<Material> _voxel_material;
-	CollisionShape3D * _voxel_collision_shape;
-	Array * _voxel_surface_data;
-	PackedVector3Array * _voxel_vertices;
-	PackedVector3Array * _voxel_normals;
-	PackedColorArray * _voxel_colors;
+	Ref<MeshInstance3D> _voxel_mesh_instance = Ref<MeshInstance3D>();
+	Ref<Material> _voxel_material = Ref<Material>();
+	Ref<CollisionShape3D> _voxel_collision_shape = Ref<CollisionShape3D>();
+	Array _voxel_surface_data = Array();
+	PackedVector3Array _voxel_vertices = PackedVector3Array();
+	PackedVector3Array _voxel_normals = PackedVector3Array();
+	PackedColorArray _voxel_colors = PackedColorArray();
 
 public:
     enum Face {RIGHT, LEFT, TOP, BOTTOM, FRONT, BACK};
@@ -82,7 +82,7 @@ public:
     // generates this chunk's mesh.
     void generate_mesh();
 
-    ArrayMesh * _get_voxel_array_mesh();
+    Ref<ArrayMesh> _get_voxel_array_mesh();
     
     // clears voxels and stored voxel data.
 	void clear_voxels();
@@ -97,7 +97,7 @@ public:
 	void _add_voxel_face(Face face, Vector3 face_position, Color color);
 
     // returns whether or not face with voxel_position has the same location as another face
-	bool _face_has_neighbor(Dictionary * data, Face face, Vector3 voxel_position);
+	bool _face_has_neighbor(Dictionary data, Face face, Vector3 voxel_position);
 
 	static void _bind_methods();
 };

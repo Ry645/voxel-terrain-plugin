@@ -15,50 +15,24 @@ VoxelTerrain::PlayerData::PlayerData() {
 }
 
 VoxelTerrain::PlayerData::~PlayerData() {
-    memdelete<Dictionary>(chunks_to_load);
-    memdelete<Dictionary>(chunks_to_remove);
+    
 }
 
 void VoxelTerrain::PlayerData::_init() {
     
 }
 
-void VoxelTerrain::PlayerData::init_threads(Ref<Thread> loading_thread, Ref<Thread> removal_thread) {
+void VoxelTerrain::PlayerData::set_threads(Ref<Thread> loading_thread, Ref<Thread> removal_thread) {
 	chunk_loading_thread = loading_thread;
 	chunk_removal_thread = removal_thread;
 }
 
-void VoxelTerrain::PlayerData::init_chunks_to_load_and_remove(Dictionary * load, Dictionary * remove) {
-    memdelete<Dictionary>(chunks_to_load);
-    memdelete<Dictionary>(chunks_to_remove);
-    
-	chunks_to_load = load;
-	chunks_to_remove = remove;
-}
-
 VoxelTerrain::VoxelTerrain() {
-    _chunk_size = 32;
-	_chunks = memnew(Array);
-	_noise = memnew(FastNoiseLite);
-	_player_data = memnew(Dictionary);
-	_is_generating = true;
-
-	_render_distance = 256;
-	_cut_off = -0.75;
-	_terrain_scope = 1.0;
-	_colors = memnew(Array);
+    
 }
 
 VoxelTerrain::~VoxelTerrain() {
-    memdelete<Array>(_chunks);
-    memdelete<FastNoiseLite>(_noise);
-    memdelete<Dictionary>(_player_data);
-	_is_generating = true;
-
-	_render_distance = 256;
-	_cut_off = -0.75;
-	_terrain_scope = 1.0;
-    memdelete<Array>(_colors);
+    
 }
 
 
@@ -74,40 +48,39 @@ void VoxelTerrain::_setup_player_data() {
 		Ref<VoxelTerrain::PlayerData> new_player_data(memnew(VoxelTerrain::PlayerData));
         Ref<Thread> loading_thread(memnew(Thread));
         Ref<Thread> removal_thread(memnew(Thread));
-		new_player_data->init_threads(loading_thread, removal_thread);
-		(*_player_data)[players[i]] = new_player_data;
+		new_player_data->set_threads(loading_thread, removal_thread);
+		_player_data[players[i]] = new_player_data;
 	}
 }
 
-VoxelTerrain::PlayerData * VoxelTerrain::_get_player_data(Variant player) {
-    return cast_to<PlayerData>((*_player_data)[player]);
+Ref<VoxelTerrain::PlayerData> VoxelTerrain::_get_player_data(Variant player) {
+    return cast_to<PlayerData>(_player_data[player]);
 }
 
 
-void VoxelTerrain::_trigger_chunk_loading(Node3D * player) {
-    PlayerData * player_data = _get_player_data(player);
+void VoxelTerrain::_trigger_chunk_loading(Ref<Node3D> player) {
+    Ref<PlayerData> player_data = _get_player_data(player);
 	player_data->last_loading_position = player->get_global_position();
-	Dictionary * surrounding_chunks = _find_surrounding_chunks(player_data->last_loading_position, _render_distance);
-	Dictionary * chunks_to_load = _find_chunks_to_load(surrounding_chunks);
-	Dictionary * chunks_to_remove = _find_chunks_to_remove(surrounding_chunks);
-	player_data->init_chunks_to_load_and_remove(chunks_to_load, chunks_to_remove);
-    
-    memdelete<Dictionary>(surrounding_chunks);
+    Dictionary surrounding_chunks = Dictionary();
+	_find_surrounding_chunks(player_data->last_loading_position, _render_distance, surrounding_chunks);
+	_find_chunks_to_load(surrounding_chunks, player_data->chunks_to_load);
+	_find_chunks_to_remove(surrounding_chunks, player_data->chunks_to_remove);
 
 	_update_loading_threshold(player);
 	_start_chunk_threads(player);
 }
 
-void VoxelTerrain::_on_loading_threshold_exited(Node3D * possible_player, Area3D * threshold_area) {
-    Camera3D * player = cast_to<Camera3D>(possible_player->get_parent());
-	if(player) { // if parent is Camera3D
-		// HACK TEST
+void VoxelTerrain::_on_loading_threshold_exited(Ref<Node3D> possible_player, Ref<Area3D> threshold_area) {
+    Ref<Camera3D> player = cast_to<Camera3D>(possible_player->get_parent());
+	if(*player) { // if parent is Camera3D
+		// HACK TEST TEMP
 		_trigger_chunk_loading(player);
 	}
 }
 
-Dictionary * VoxelTerrain::_find_surrounding_chunks(Vector3 point, double radius) {
-	Dictionary * surrounding_chunks = memnew(Dictionary);
+void VoxelTerrain::_find_surrounding_chunks(Vector3 point, double radius, Dictionary result) {
+    result.clear(); // make sure it's empty
+    
 	int render_diameter = int(radius * 2) / _chunk_size;
 	int chunk_range_start = (render_diameter / 2) * -1;
 	int chunk_range_end = render_diameter + chunk_range_start;
@@ -119,13 +92,11 @@ Dictionary * VoxelTerrain::_find_surrounding_chunks(Vector3 point, double radius
 				Vector3 chunk_possibly_in_radius = Vector3(x, y, z) + _get_chunk_from_point(point, _chunk_size);
 				Vector3 chunk_location = chunk_possibly_in_radius * _chunk_size;
 				if(chunk_location.distance_to(point) < radius) {
-					(*surrounding_chunks)[chunk_possibly_in_radius] = 0;
+					result[chunk_possibly_in_radius] = 0; // editing result dictionary
 				}
 			} // for z
 		} // for y
 	} // for x
-
-	return surrounding_chunks;
 }
 
 Vector3 VoxelTerrain::_get_chunk_from_point(Vector3 point, double chunk_size) {
@@ -133,74 +104,66 @@ Vector3 VoxelTerrain::_get_chunk_from_point(Vector3 point, double chunk_size) {
 	return chunk;
 }
 
-Dictionary * VoxelTerrain::_find_chunks_to_load(Dictionary * surrounding_chunks) {
+void VoxelTerrain::_find_chunks_to_load(Dictionary surrounding_chunks, Dictionary result) {
 	// find chunks that haven't loaded yet inside the render distance
-	Dictionary * vec_chunks = _get_vec_chunks();
+	Dictionary vec_chunks = Dictionary();
+    _convert_to_vec_chunks(vec_chunks);
 	// get anything in surrounding_chunks that is not in vec_chunks
-    Dictionary * result = _find_chunks_in_a_not_in_b(surrounding_chunks, vec_chunks);
-    // deallocate vec_chunks
-    memdelete<Dictionary>(vec_chunks);
-	return result;
+    _find_chunks_in_a_not_in_b(surrounding_chunks, vec_chunks, result);
 }
 
-Dictionary * VoxelTerrain::_find_chunks_to_remove(Dictionary * surrounding_chunks) {
+void VoxelTerrain::_find_chunks_to_remove(Dictionary surrounding_chunks, Dictionary result) {
 	// removing chunks outside of render distance
 	// format _chunks as dictionary of vectors
-	Dictionary * vec_chunks = _get_vec_chunks();
+	Dictionary vec_chunks = Dictionary();
+    _convert_to_vec_chunks(vec_chunks);
 	// get anything in vec_chunks that is not in surrounding_chunks
-    Dictionary * result = _find_chunks_in_a_not_in_b(vec_chunks, surrounding_chunks);
-    // deallocate vec_chunks
-    memdelete<Dictionary>(vec_chunks);
-	return result;
+    _find_chunks_in_a_not_in_b(vec_chunks, surrounding_chunks, result);
 }
 
-Dictionary * VoxelTerrain::_find_chunks_in_a_not_in_b(Dictionary * a, Dictionary * b) {
-	Dictionary * result = memnew(Dictionary);
+void VoxelTerrain::_find_chunks_in_a_not_in_b(Dictionary a, Dictionary b, Dictionary result) {
+    result.clear(); // make sure it's empty
+    
 	// get anything in a that is not in b
-	for(Vector3 chunk : a->keys()) {
-		if(!b->has(chunk)) {
-			(*result)[chunk] = 0;
+	for(Vector3 chunk : a.keys()) {
+		if(!b.has(chunk)) {
+			result[chunk] = 0;
 		}
 	}
-	return result;
 }
 
-Dictionary * VoxelTerrain::_get_vec_chunks() {
-
+void VoxelTerrain::_convert_to_vec_chunks(Dictionary result) {
+    result.clear(); // make sure it's empty
+    
 	// format _chunks as dictionary of vectors
-	Dictionary * vec_chunks = memnew(Dictionary);
-	for(Object * chunk_object : (*_chunks)) {
-        VoxelChunk * voxel_chunk = cast_to<VoxelChunk>(chunk_object);
+	for(Ref<Object> chunk_object : _chunks) {
+        Ref<VoxelChunk> voxel_chunk = cast_to<VoxelChunk>(*chunk_object);
 		if(voxel_chunk->is_inside_tree()) {
 			// HACK getting the chunk index shouldn't be in _get_vec_chunks() and should instead be in
             // the VoxelChunk object itself, but oh whatever
 			Vector3 vec_chunk = voxel_chunk->get_global_position() / _chunk_size;
-			(*vec_chunks)[vec_chunk] = 0;
+			result[vec_chunk] = 0;
 		}
 	}
-	return vec_chunks;
 }
 
-void VoxelTerrain::_update_loading_threshold(Node3D * player) {
-	Area3D * loading_threshold = _get_player_data(player)->loading_threshold;
-	if(loading_threshold == NULL) {
+void VoxelTerrain::_update_loading_threshold(Ref<Node3D> player) {
+	Ref<Area3D> loading_threshold = _get_player_data(player)->loading_threshold;
+	if(*loading_threshold) { // if loading_threshold not instantiated yet
 		// creates the threshold and connects its area_exited signal to _on_loading_threshold_exited()
 		// creation part
-		loading_threshold = memnew(Area3D);
-		CollisionShape3D * collision_shape = memnew(CollisionShape3D);
+		loading_threshold.instantiate();
+		Ref<CollisionShape3D> collision_shape(memnew(CollisionShape3D));
         Ref<SphereShape3D> sphere_shape(memnew(SphereShape3D));
 		collision_shape->set_shape(sphere_shape);
-		loading_threshold->add_child(collision_shape);
+		loading_threshold->add_child(*collision_shape);
 
 		// connect signal
         Callable signal_callable = Callable(this, "_on_loading_threshold_exited");
 		loading_threshold->connect("body_exited", signal_callable.bind(loading_threshold));
 
 		// put into scene tree
-		add_child(loading_threshold);
-
-		// store in player_data->loading_threshold
-        _get_player_data(player)->loading_threshold = loading_threshold;
+		add_child(*loading_threshold);
 	}
 
     // sets the radius
@@ -211,7 +174,7 @@ void VoxelTerrain::_update_loading_threshold(Node3D * player) {
 	loading_threshold->set_global_position(player->get_global_position());
 }
 
-void VoxelTerrain::_start_chunk_threads(Node3D * player) {
+void VoxelTerrain::_start_chunk_threads(Ref<Node3D> player) {
 	Ref<Thread> chunk_loading_thread = _get_player_data(player)->chunk_loading_thread;
 
 	// store last player position to check later (FIXED if the player is going really fast)
@@ -232,8 +195,8 @@ void VoxelTerrain::generate_terrain() {
 	_is_generating = true;
 
 	// triggers loading for all players
-	for(Object * player_object : _player_data->keys()) {
-        Node3D * player = cast_to<Node3D>(player_object);
+	for(Ref<Object> player_object : _player_data.keys()) {
+        Ref<Node3D> player = cast_to<Node3D>(*player_object);
 		_trigger_chunk_loading(player);
 	}
 }
@@ -242,9 +205,9 @@ bool VoxelTerrain::_sort_by_distance(Vector3 vec1, Vector3 vec2, Vector3 player_
     return vec1.distance_to(player_chunk) < vec2.distance_to(player_chunk);
 }
 
-void VoxelTerrain::_thread_generate_terrain(PlayerData * player_data) {
+void VoxelTerrain::_thread_generate_terrain(Ref<PlayerData> player_data) {
 	Vector3 current_loading_position = player_data->last_loading_position;
-	Array chunks_to_generate = player_data->chunks_to_load->keys();
+	Array chunks_to_generate = player_data->chunks_to_load.keys();
 
 	// sorts based on distance to player_chunk
 	Vector3 player_chunk = _get_chunk_from_point(player_data->last_loading_position, _chunk_size);
@@ -267,8 +230,8 @@ void VoxelTerrain::_thread_generate_terrain(PlayerData * player_data) {
 }
 
 void VoxelTerrain::_generate_chunk(Vector3 chunk_position) {
-	VoxelChunk * chunk = memnew(VoxelChunk);
-	_chunks->append(chunk);
+	Ref<VoxelChunk> chunk = memnew(VoxelChunk);
+	_chunks.append(chunk);
 
 	// loops through all voxels in the chunk
 	for(int x = 0; x < _chunk_size; x++) {
@@ -289,7 +252,7 @@ void VoxelTerrain::_generate_chunk(Vector3 chunk_position) {
 
 }
 
-void VoxelTerrain::_generate_voxel(VoxelChunk * chunk, Vector3 voxel_position) {
+void VoxelTerrain::_generate_voxel(Ref<VoxelChunk> chunk, Vector3 voxel_position) {
 
 	// TODO: temporary generation calculation, will improve later
 	Vector3 noise_sample_location = voxel_position * _terrain_scope;
@@ -332,7 +295,7 @@ void VoxelTerrain::set_terrain_scope(double terrain_scope) {
 }
 
 void VoxelTerrain::set_colors(Array colors) {
-	_colors = &colors;
+	_colors = colors;
 
 	// stops world generation.
 
@@ -345,7 +308,7 @@ void VoxelTerrain::stop_generation() {
 void VoxelTerrain::_exit_tree() {
 
 	// cleanup of threads, common courtesy
-	for(Ref<VoxelTerrain::PlayerData> player_data : _player_data->values()) {
+	for(Ref<VoxelTerrain::PlayerData> player_data : _player_data.values()) {
 		player_data->chunk_loading_thread->wait_to_finish();
 		player_data->chunk_removal_thread->wait_to_finish();
 	}

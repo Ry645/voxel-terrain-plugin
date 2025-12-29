@@ -6,28 +6,18 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <godot_cpp/classes/shape3d.hpp>
 #include <godot_cpp/classes/concave_polygon_shape3d.hpp>
+#include <godot_cpp/classes/ref.hpp>
 
 VoxelChunk::VoxelChunk() {
-    _voxel_data = memnew(Dictionary);
     
-    _voxel_surface_data = memnew(Array);
-    _voxel_vertices = memnew(PackedVector3Array);
-    _voxel_normals = memnew(PackedVector3Array);
-    _voxel_colors = memnew(PackedColorArray);
 }
 
 VoxelChunk::~VoxelChunk() {
-    memdelete<Dictionary>(_voxel_data);
     
-    _voxel_material.unref();
-    memdelete<Array>(_voxel_surface_data);
-    memdelete<PackedVector3Array>(_voxel_vertices);
-    memdelete<PackedVector3Array>(_voxel_normals);
-    memdelete<PackedColorArray>(_voxel_colors);
 }
 
 void VoxelChunk::set_voxel(Vector3 voxel_position, Variant data) {
-    (*_voxel_data)[voxel_position] = data;
+    _voxel_data[voxel_position] = data;
 }
 
 void VoxelChunk::generate_mesh() {
@@ -35,19 +25,19 @@ void VoxelChunk::generate_mesh() {
     _init_mesh();
 
     // cut short if no voxels exist, avoids error
-    if(_voxel_data->size() <= 0) {
+    if(_voxel_data.size() <= 0) {
         return;
     }
 
     // prevent size = 0
-    _voxel_surface_data->resize(Mesh::ArrayType::ARRAY_MAX);
+    _voxel_surface_data.resize(Mesh::ArrayType::ARRAY_MAX);
 
     Face face_list[] = {Face::LEFT, Face::RIGHT, Face::BOTTOM, Face::TOP, Face::BACK, Face::FRONT};
-    for(Vector3 voxel_position : _voxel_data->keys()) {
+    for(Vector3 voxel_position : _voxel_data.keys()) {
         // checks if faces are covered based on what is in the _voxel_data array
         for(Face face : face_list) {
             if(!_face_has_neighbor(_voxel_data, face, voxel_position)) {
-                _add_voxel_face(face, voxel_position, (*_voxel_data)[voxel_position]);
+                _add_voxel_face(face, voxel_position, _voxel_data[voxel_position]);
             }
         }
     }
@@ -55,12 +45,12 @@ void VoxelChunk::generate_mesh() {
     _commit_array_mesh();
 }
 
-ArrayMesh * VoxelChunk::_get_voxel_array_mesh() {
+Ref<ArrayMesh> VoxelChunk::_get_voxel_array_mesh() {
     return cast_to<ArrayMesh>(*_voxel_mesh_instance->get_mesh());
 }
 
 void VoxelChunk::clear_voxels() {
-    ArrayMesh * voxel_array_mesh = _get_voxel_array_mesh();
+    Ref<ArrayMesh> voxel_array_mesh = _get_voxel_array_mesh();
     voxel_array_mesh->clear_surfaces();
 
     // clear all arrays
@@ -71,28 +61,28 @@ void VoxelChunk::clear_voxels() {
 }
 
 void VoxelChunk::_init_mesh() {
-    _voxel_mesh_instance = memnew(MeshInstance3D);
+    _voxel_mesh_instance.instantiate();
     _voxel_mesh_instance->set_mesh(memnew(ArrayMesh));
 
     // collision
-    _voxel_collision_shape = memnew(CollisionShape3D);
-    add_child(_voxel_collision_shape);
+    _voxel_collision_shape.instantiate();
+    add_child(*_voxel_collision_shape);
 
     // colors TEMP
     Ref<StandardMaterial3D> voxel_standard_material_3d(memnew(StandardMaterial3D));
     voxel_standard_material_3d->set_flag(BaseMaterial3D::Flags::FLAG_ALBEDO_FROM_VERTEX_COLOR, true);
     _voxel_material = voxel_standard_material_3d;
 
-    add_child(_voxel_mesh_instance);
+    add_child(*_voxel_mesh_instance);
 }
 
 void VoxelChunk::_commit_array_mesh() {
-    (*_voxel_surface_data)[Mesh::ArrayType::ARRAY_VERTEX] = _voxel_vertices;
-    (*_voxel_surface_data)[Mesh::ArrayType::ARRAY_NORMAL] = _voxel_normals;
-    (*_voxel_surface_data)[Mesh::ArrayType::ARRAY_COLOR] = _voxel_colors;
+    _voxel_surface_data[Mesh::ArrayType::ARRAY_VERTEX] = _voxel_vertices;
+    _voxel_surface_data[Mesh::ArrayType::ARRAY_NORMAL] = _voxel_normals;
+    _voxel_surface_data[Mesh::ArrayType::ARRAY_COLOR] = _voxel_colors;
 
-    ArrayMesh * voxel_array_mesh = _get_voxel_array_mesh();
-    voxel_array_mesh->add_surface_from_arrays(Mesh::PrimitiveType::PRIMITIVE_TRIANGLES, *_voxel_surface_data);
+    Ref<ArrayMesh> voxel_array_mesh = _get_voxel_array_mesh();
+    voxel_array_mesh->add_surface_from_arrays(Mesh::PrimitiveType::PRIMITIVE_TRIANGLES, _voxel_surface_data);
     _voxel_mesh_instance->set_surface_override_material(0, _voxel_material);
 
     // collision
@@ -105,17 +95,17 @@ void VoxelChunk::_add_voxel_face(Face face, Vector3 face_position, Color color) 
     for(Array triangle : face_vertex_indices) {
         for(int face_index : triangle) {
             Vector3 face_location = VOXEL_VERTEX_LOCATIONS[face_index];
-            (*_voxel_vertices).append(face_location + face_position);
-            (*_voxel_normals).append(VOXEL_FACE_NORMALS.at(face));
-            (*_voxel_colors).append(color);
+            _voxel_vertices.append(face_location + face_position);
+            _voxel_normals.append(VOXEL_FACE_NORMALS.at(face));
+            _voxel_colors.append(color);
         }
     }
 }
 
-bool VoxelChunk::_face_has_neighbor(Dictionary * data, Face face, Vector3 voxel_position) {
+bool VoxelChunk::_face_has_neighbor(Dictionary data, Face face, Vector3 voxel_position) {
     // the function of adding the face normal is checking if there is a voxel adjacent to it
     Vector3 neighbor_position = voxel_position + VOXEL_FACE_NORMALS.at(face);
-    if(data->has(neighbor_position)) {
+    if(data.has(neighbor_position)) {
         return true;
     } else {
         return false;
