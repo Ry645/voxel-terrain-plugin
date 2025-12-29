@@ -58,7 +58,7 @@ Ref<VoxelTerrain::PlayerData> VoxelTerrain::_get_player_data(Variant player) {
 }
 
 
-void VoxelTerrain::_trigger_chunk_loading(Ref<Node3D> player) {
+void VoxelTerrain::_trigger_chunk_loading(Node3D * player) {
     Ref<PlayerData> player_data = _get_player_data(player);
 	player_data->last_loading_position = player->get_global_position();
     Dictionary surrounding_chunks = Dictionary();
@@ -70,9 +70,9 @@ void VoxelTerrain::_trigger_chunk_loading(Ref<Node3D> player) {
 	_start_chunk_threads(player);
 }
 
-void VoxelTerrain::_on_loading_threshold_exited(Ref<Node3D> possible_player, Ref<Area3D> threshold_area) {
-    Ref<Camera3D> player = cast_to<Camera3D>(possible_player->get_parent());
-	if(*player) { // if parent is Camera3D
+void VoxelTerrain::_on_loading_threshold_exited(Node3D * possible_player, Area3D * threshold_area) {
+    Camera3D * player = cast_to<Camera3D>(possible_player->get_parent());
+	if(player) { // if parent is Camera3D
 		// HACK TEST TEMP
 		_trigger_chunk_loading(player);
 	}
@@ -136,8 +136,8 @@ void VoxelTerrain::_convert_to_vec_chunks(Dictionary result) {
     result.clear(); // make sure it's empty
     
 	// format _chunks as dictionary of vectors
-	for(Ref<Object> chunk_object : _chunks) {
-        Ref<VoxelChunk> voxel_chunk = cast_to<VoxelChunk>(*chunk_object);
+	for(Object * chunk_object : _chunks) {
+        VoxelChunk * voxel_chunk = cast_to<VoxelChunk>(chunk_object);
 		if(voxel_chunk->is_inside_tree()) {
 			// HACK getting the chunk index shouldn't be in _get_vec_chunks() and should instead be in
             // the VoxelChunk object itself, but oh whatever
@@ -147,23 +147,26 @@ void VoxelTerrain::_convert_to_vec_chunks(Dictionary result) {
 	}
 }
 
-void VoxelTerrain::_update_loading_threshold(Ref<Node3D> player) {
-	Ref<Area3D> loading_threshold = _get_player_data(player)->loading_threshold;
-	if(*loading_threshold) { // if loading_threshold not instantiated yet
+void VoxelTerrain::_update_loading_threshold(Node3D * player) {
+	Area3D * loading_threshold = _get_player_data(player)->loading_threshold;
+	if(loading_threshold) { // if loading_threshold not instantiated yet
 		// creates the threshold and connects its area_exited signal to _on_loading_threshold_exited()
 		// creation part
-		loading_threshold.instantiate();
-		Ref<CollisionShape3D> collision_shape(memnew(CollisionShape3D));
+		loading_threshold = memnew(Area3D);
+		CollisionShape3D * collision_shape(memnew(CollisionShape3D));
         Ref<SphereShape3D> sphere_shape(memnew(SphereShape3D));
 		collision_shape->set_shape(sphere_shape);
-		loading_threshold->add_child(*collision_shape);
+		loading_threshold->add_child(collision_shape);
 
 		// connect signal
         Callable signal_callable = Callable(this, "_on_loading_threshold_exited");
 		loading_threshold->connect("body_exited", signal_callable.bind(loading_threshold));
 
 		// put into scene tree
-		add_child(*loading_threshold);
+		add_child(loading_threshold);
+        
+        // store in player_data->loading_threshold
+        _get_player_data(player)->loading_threshold = loading_threshold;
 	}
 
     // sets the radius
@@ -174,7 +177,7 @@ void VoxelTerrain::_update_loading_threshold(Ref<Node3D> player) {
 	loading_threshold->set_global_position(player->get_global_position());
 }
 
-void VoxelTerrain::_start_chunk_threads(Ref<Node3D> player) {
+void VoxelTerrain::_start_chunk_threads(Node3D * player) {
 	Ref<Thread> chunk_loading_thread = _get_player_data(player)->chunk_loading_thread;
 
 	// store last player position to check later (FIXED if the player is going really fast)
@@ -195,8 +198,8 @@ void VoxelTerrain::generate_terrain() {
 	_is_generating = true;
 
 	// triggers loading for all players
-	for(Ref<Object> player_object : _player_data.keys()) {
-        Ref<Node3D> player = cast_to<Node3D>(*player_object);
+	for(Object * player_object : _player_data.keys()) {
+        Node3D * player = cast_to<Node3D>(player_object);
 		_trigger_chunk_loading(player);
 	}
 }
@@ -230,7 +233,7 @@ void VoxelTerrain::_thread_generate_terrain(Ref<PlayerData> player_data) {
 }
 
 void VoxelTerrain::_generate_chunk(Vector3 chunk_position) {
-	Ref<VoxelChunk> chunk = memnew(VoxelChunk);
+	VoxelChunk * chunk = memnew(VoxelChunk);
 	_chunks.append(chunk);
 
 	// loops through all voxels in the chunk
@@ -252,7 +255,7 @@ void VoxelTerrain::_generate_chunk(Vector3 chunk_position) {
 
 }
 
-void VoxelTerrain::_generate_voxel(Ref<VoxelChunk> chunk, Vector3 voxel_position) {
+void VoxelTerrain::_generate_voxel(VoxelChunk * chunk, Vector3 voxel_position) {
 
 	// TODO: temporary generation calculation, will improve later
 	Vector3 noise_sample_location = voxel_position * _terrain_scope;

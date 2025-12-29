@@ -45,12 +45,12 @@ void VoxelChunk::generate_mesh() {
     _commit_array_mesh();
 }
 
-Ref<ArrayMesh> VoxelChunk::_get_voxel_array_mesh() {
+ArrayMesh * VoxelChunk::_get_voxel_array_mesh() {
     return cast_to<ArrayMesh>(*_voxel_mesh_instance->get_mesh());
 }
 
 void VoxelChunk::clear_voxels() {
-    Ref<ArrayMesh> voxel_array_mesh = _get_voxel_array_mesh();
+    ArrayMesh * voxel_array_mesh = _get_voxel_array_mesh();
     voxel_array_mesh->clear_surfaces();
 
     // clear all arrays
@@ -61,19 +61,19 @@ void VoxelChunk::clear_voxels() {
 }
 
 void VoxelChunk::_init_mesh() {
-    _voxel_mesh_instance.instantiate();
+    _voxel_mesh_instance = memnew(MeshInstance3D);
     _voxel_mesh_instance->set_mesh(memnew(ArrayMesh));
 
     // collision
-    _voxel_collision_shape.instantiate();
-    add_child(*_voxel_collision_shape);
+    _voxel_collision_shape = memnew(CollisionShape3D);
+    add_child(_voxel_collision_shape);
 
     // colors TEMP
     Ref<StandardMaterial3D> voxel_standard_material_3d(memnew(StandardMaterial3D));
     voxel_standard_material_3d->set_flag(BaseMaterial3D::Flags::FLAG_ALBEDO_FROM_VERTEX_COLOR, true);
     _voxel_material = voxel_standard_material_3d;
 
-    add_child(*_voxel_mesh_instance);
+    add_child(_voxel_mesh_instance);
 }
 
 void VoxelChunk::_commit_array_mesh() {
@@ -81,7 +81,7 @@ void VoxelChunk::_commit_array_mesh() {
     _voxel_surface_data[Mesh::ArrayType::ARRAY_NORMAL] = _voxel_normals;
     _voxel_surface_data[Mesh::ArrayType::ARRAY_COLOR] = _voxel_colors;
 
-    Ref<ArrayMesh> voxel_array_mesh = _get_voxel_array_mesh();
+    ArrayMesh * voxel_array_mesh = _get_voxel_array_mesh();
     voxel_array_mesh->add_surface_from_arrays(Mesh::PrimitiveType::PRIMITIVE_TRIANGLES, _voxel_surface_data);
     _voxel_mesh_instance->set_surface_override_material(0, _voxel_material);
 

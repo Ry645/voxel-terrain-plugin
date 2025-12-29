@@ -24,7 +24,7 @@ public:
         GDCLASS(PlayerData, RefCounted);
     public:
         // if the player leaves this area, the chunks will update to follow the player.
-        Ref<Area3D> loading_threshold = Ref<Area3D>();
+        Area3D * loading_threshold;
 
         // important so the threads can understand if their chunks to load have changed.
         // REFACTOR NOTICE: On the surface, this member could be replaced by loading_threshold.global_position.
@@ -74,10 +74,10 @@ public:
     
     Ref<PlayerData> _get_player_data(Variant player);
     
-	void _trigger_chunk_loading(Ref<Node3D> player);
+	void _trigger_chunk_loading(Node3D * player);
 
 // returns an array of chunks (Vector3s) that surround a certain point
-	void _on_loading_threshold_exited(Ref<Node3D> possible_player, Ref<Area3D> threshold_area);
+	void _on_loading_threshold_exited(Node3D * possible_player, Area3D * threshold_area);
 
 	void _find_surrounding_chunks(Vector3 point, double radius, Dictionary result);
 
@@ -101,9 +101,9 @@ public:
 // starts threads with the purpose of loading and removing chunks.
 
 public:
-	void _update_loading_threshold(Ref<Node3D> player);
+	void _update_loading_threshold(Node3D * player);
 // generates the terrain, forgoing freeing of existing chunks.
-	void _start_chunk_threads(Ref<Node3D> player);
+	void _start_chunk_threads(Node3D * player);
 
 // to be called as a thread, in generate_terrain().
 	void generate_terrain();
@@ -115,7 +115,7 @@ public:
 // otherwise, this function performs default behavior.
 	void _generate_chunk(Vector3 chunk_position);
 // clamps between -1.0 and 1.0.
-	void _generate_voxel(Ref<VoxelChunk> chunk, Vector3 voxel_position);
+	void _generate_voxel(VoxelChunk * chunk, Vector3 voxel_position);
 // terrain_scope should be between 0 and infinity. not clamped tho.
 	void set_cut_off(double cut_off);
 // TODO: currently determined by height, but subject to customization in the future 

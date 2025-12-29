@@ -23,9 +23,9 @@ class VoxelChunk : public StaticBody3D {
 protected:
 	Dictionary _voxel_data = Dictionary();
 
-	Ref<MeshInstance3D> _voxel_mesh_instance = Ref<MeshInstance3D>();
-	Ref<Material> _voxel_material = Ref<Material>();
-	Ref<CollisionShape3D> _voxel_collision_shape = Ref<CollisionShape3D>();
+	MeshInstance3D * _voxel_mesh_instance;
+	Ref<Material> _voxel_material;
+	CollisionShape3D * _voxel_collision_shape;
 	Array _voxel_surface_data = Array();
 	PackedVector3Array _voxel_vertices = PackedVector3Array();
 	PackedVector3Array _voxel_normals = PackedVector3Array();
@@ -82,7 +82,7 @@ public:
     // generates this chunk's mesh.
     void generate_mesh();
 
-    Ref<ArrayMesh> _get_voxel_array_mesh();
+    ArrayMesh * _get_voxel_array_mesh();
     
     // clears voxels and stored voxel data.
 	void clear_voxels();
