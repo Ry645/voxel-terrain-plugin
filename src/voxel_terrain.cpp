@@ -160,6 +160,10 @@ void VoxelTerrain::_update_loading_threshold(Node3D * player) {
 	// what the f**k is this piece of sh**
     // UtilityFunctions::print("loading_threshold children count: %d", loading_threshold->get_child_count());
     NodePath collision_shape_path("CollisionShape3D");
+    // important resulting info: loading_threshold is NOT null
+    // get_child_count() also crashes
+    // getting a node that doesn't exist doesn't crash on this line of code (returns null normally)
+    // idfk man
     CollisionShape3D * collision_shape = loading_threshold->get_node<CollisionShape3D>(collision_shape_path);
 	cast_to<SphereShape3D>(*collision_shape->get_shape())->set_radius(_render_distance * _CHUNK_ZONE_FACTOR);
 	// brings to player
