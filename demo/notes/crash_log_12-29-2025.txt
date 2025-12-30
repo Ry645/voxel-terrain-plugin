@@ -1,0 +1,181 @@
+1:
+CrashHandlerException: Program crashed
+Engine version: Godot Engine v4.5.stable.custom_build (876b290332ec6f2e6d173d08162a02aa7e6ca46d)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+[0] <couldn't map PC to fn name>
+[1] <couldn't map PC to fn name>
+[2] <couldn't map PC to fn name>
+[3] <couldn't map PC to fn name>
+[4] <couldn't map PC to fn name>
+[5] <couldn't map PC to fn name>
+[6] GDExtensionMethodBind::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\extension\gdextension.cpp:109)
+[7] Object::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:872)
+[8] Variant::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\variant_call.cpp:1372)
+[9] GDScriptFunction::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript_vm.cpp:1951)
+[10] GDScriptInstance::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript.cpp:2065)
+[11] Object::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:850)
+[12] Variant::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\variant_call.cpp:1372)
+[13] GDScriptFunction::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript_vm.cpp:1951)
+[14] GDScriptInstance::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript.cpp:2065)
+[15] Object::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:850)
+[16] Callable::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\callable.cpp:69)
+[17] Object::emit_signalp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:1298)
+[18] Node::emit_signalp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\node.cpp:4140)
+[19] Object::emit_signal<> (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.h:941)
+[20] BaseButton::_pressed (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\base_button.cpp:194)
+[21] BaseButton::on_action_event (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\base_button.cpp:234)
+[22] BaseButton::gui_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\base_button.cpp:69)
+[23] Control::_call_gui_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\control.cpp:1866)
+[24] Viewport::_gui_call_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\viewport.cpp:1735)
+[25] Viewport::_gui_input_event (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\viewport.cpp:2004)
+[26] Viewport::push_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\viewport.cpp:3454)
+[27] Window::_window_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\window.cpp:1834)
+[28] call_with_variant_args_helper<Window,Ref<InputEvent> const &,0> (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\binder_common.h:223)
+[29] call_with_variant_args<Window,Ref<InputEvent> const &> (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\binder_common.h:337)
+[30] CallableCustomMethodPointer<Window,void,Ref<InputEvent> const &>::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\callable_method_pointer.h:103)
+[31] Callable::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\callable.cpp:57)
+[32] Callable::call<Ref<InputEvent> > (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\variant.h:953)
+[33] DisplayServerWindows::_dispatch_input_event (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\display_server_windows.cpp:4459)
+[34] DisplayServerWindows::_dispatch_input_events (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\display_server_windows.cpp:4429)
+[35] Input::_parse_input_event_impl (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\input\input.cpp:979)
+[36] Input::flush_buffered_events (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\input\input.cpp:1262)
+[37] DisplayServerWindows::process_events (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\display_server_windows.cpp:3820)
+[38] OS_Windows::run (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\os_windows.cpp:2251)
+[39] widechar_main (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:96)
+[40] _main (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:122)
+[41] main (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:136)
+[42] WinMain (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:150)
+[43] __scrt_common_main_seh (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288)
+[44] ShimMainCRTStartup (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\cpu_feature_validation.c:74)
+[45] <couldn't map PC to fn name>
+-- END OF C++ BACKTRACE --
+================================================================
+GDScript backtrace (most recent call first):
+    [0] regenerate_terrain (res://1_demo/MainScene/main_scene.gd:23)
+    [1] _on_generate_button_pressed (res://1_demo/MainScene/main_scene.gd:15)
+-- END OF GDSCRIPT BACKTRACE --
+================================================================
+
+2:
+================================================================
+CrashHandlerException: Program crashed
+Engine version: Godot Engine v4.5.stable.custom_build (876b290332ec6f2e6d173d08162a02aa7e6ca46d)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+[0] godot::Node::get_child (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\gen\src\classes\node.cpp:127)
+[1] VoxelTerrain::_update_loading_threshold (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\src\voxel_terrain.cpp:157)
+[2] VoxelTerrain::_trigger_chunk_loading (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\src\voxel_terrain.cpp:53)
+[3] VoxelTerrain::generate_terrain (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\src\voxel_terrain.cpp:186)
+[4] godot::call_with_variant_args_helper<VoxelTerrain> (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\include\godot_cpp\core\binder_common.hpp:236)
+[5] godot::call_with_variant_args_dv<VoxelTerrain> (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\include\godot_cpp\core\binder_common.hpp:365)
+[6] godot::MethodBindT<VoxelTerrain>::call (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\include\godot_cpp\core\method_bind.hpp:327)
+[7] godot::MethodBind::bind_call (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\src\core\method_bind.cpp:95)
+[8] GDExtensionMethodBind::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\extension\gdextension.cpp:109)
+[9] Object::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:872)
+[10] Variant::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\variant_call.cpp:1372)
+[11] GDScriptFunction::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript_vm.cpp:1951)
+[12] GDScriptInstance::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript.cpp:2065)
+[13] Object::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:850)
+[14] Variant::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\variant_call.cpp:1372)
+[15] GDScriptFunction::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript_vm.cpp:1951)
+[16] GDScriptInstance::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript.cpp:2065)
+[17] Object::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:850)
+[18] Callable::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\callable.cpp:69)
+[19] Object::emit_signalp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:1298)
+[20] Node::emit_signalp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\node.cpp:4140)
+[21] Object::emit_signal<> (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.h:941)
+[22] BaseButton::_pressed (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\base_button.cpp:194)
+[23] BaseButton::on_action_event (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\base_button.cpp:234)
+[24] BaseButton::gui_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\base_button.cpp:69)
+[25] Control::_call_gui_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\control.cpp:1866)
+[26] Viewport::_gui_call_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\viewport.cpp:1735)
+[27] Viewport::_gui_input_event (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\viewport.cpp:2004)
+[28] Viewport::push_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\viewport.cpp:3454)
+[29] Window::_window_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\window.cpp:1834)
+[30] call_with_variant_args_helper<Window,Ref<InputEvent> const &,0> (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\binder_common.h:223)
+[31] call_with_variant_args<Window,Ref<InputEvent> const &> (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\binder_common.h:337)
+[32] CallableCustomMethodPointer<Window,void,Ref<InputEvent> const &>::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\callable_method_pointer.h:103)
+[33] Callable::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\callable.cpp:57)
+[34] Callable::call<Ref<InputEvent> > (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\variant.h:953)
+[35] DisplayServerWindows::_dispatch_input_event (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\display_server_windows.cpp:4459)
+[36] DisplayServerWindows::_dispatch_input_events (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\display_server_windows.cpp:4429)
+[37] Input::_parse_input_event_impl (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\input\input.cpp:979)
+[38] Input::flush_buffered_events (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\input\input.cpp:1262)
+[39] DisplayServerWindows::process_events (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\display_server_windows.cpp:3820)
+[40] OS_Windows::run (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\os_windows.cpp:2251)
+[41] widechar_main (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:96)
+[42] _main (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:122)
+[43] main (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:136)
+[44] WinMain (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:150)
+[45] __scrt_common_main_seh (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288)
+[46] ShimMainCRTStartup (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\cpu_feature_validation.c:74)
+[47] <couldn't map PC to fn name>
+-- END OF C++ BACKTRACE --
+================================================================
+GDScript backtrace (most recent call first):
+    [0] regenerate_terrain (res://1_demo/MainScene/main_scene.gd:23)
+    [1] _on_generate_button_pressed (res://1_demo/MainScene/main_scene.gd:15)
+-- END OF GDSCRIPT BACKTRACE --
+================================================================
+
+3:
+================================================================
+CrashHandlerException: Program crashed
+Engine version: Godot Engine v4.5.stable.custom_build (876b290332ec6f2e6d173d08162a02aa7e6ca46d)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+[0] godot::Node::get_node_internal (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\gen\src\classes\node.cpp:139)
+[1] godot::Node::get_node_internal (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\gen\src\classes\node.cpp:139)
+[2] godot::Node::get_node<godot::CollisionShape3D> (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\gen\include\godot_cpp\classes\node.hpp:388)
+[3] VoxelTerrain::_update_loading_threshold (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\src\voxel_terrain.cpp:165)
+[4] VoxelTerrain::_trigger_chunk_loading (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\src\voxel_terrain.cpp:55)
+[5] VoxelTerrain::generate_terrain (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\src\voxel_terrain.cpp:194)
+[6] godot::call_with_variant_args_helper<VoxelTerrain> (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\include\godot_cpp\core\binder_common.hpp:236)
+[7] godot::call_with_variant_args_dv<VoxelTerrain> (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\include\godot_cpp\core\binder_common.hpp:365)
+[8] godot::MethodBindT<VoxelTerrain>::call (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\include\godot_cpp\core\method_bind.hpp:327)
+[9] godot::MethodBind::bind_call (C:\Users\Ryan\Documents\GodotPlugins\voxel-terrain\godot-cpp\src\core\method_bind.cpp:95)
+[10] GDExtensionMethodBind::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\extension\gdextension.cpp:109)
+[11] Object::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:872)
+[12] Variant::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\variant_call.cpp:1372)
+[13] GDScriptFunction::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript_vm.cpp:1951)
+[14] GDScriptInstance::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript.cpp:2065)
+[15] Object::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:850)
+[16] Variant::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\variant_call.cpp:1372)
+[17] GDScriptFunction::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript_vm.cpp:1951)
+[18] GDScriptInstance::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\modules\gdscript\gdscript.cpp:2065)
+[19] Object::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:850)
+[20] Callable::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\callable.cpp:69)
+[21] Object::emit_signalp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.cpp:1298)
+[22] Node::emit_signalp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\node.cpp:4140)
+[23] Object::emit_signal<> (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\object.h:941)
+[24] BaseButton::_pressed (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\base_button.cpp:194)
+[25] BaseButton::on_action_event (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\base_button.cpp:234)
+[26] BaseButton::gui_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\base_button.cpp:69)
+[27] Control::_call_gui_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\gui\control.cpp:1866)
+[28] Viewport::_gui_call_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\viewport.cpp:1735)
+[29] Viewport::_gui_input_event (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\viewport.cpp:2004)
+[30] Viewport::push_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\viewport.cpp:3454)
+[31] Window::_window_input (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\scene\main\window.cpp:1834)
+[32] call_with_variant_args_helper<Window,Ref<InputEvent> const &,0> (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\binder_common.h:223)
+[33] call_with_variant_args<Window,Ref<InputEvent> const &> (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\binder_common.h:337)
+[34] CallableCustomMethodPointer<Window,void,Ref<InputEvent> const &>::call (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\object\callable_method_pointer.h:103)
+[35] Callable::callp (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\callable.cpp:57)
+[36] Callable::call<Ref<InputEvent> > (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\variant\variant.h:953)
+[37] DisplayServerWindows::_dispatch_input_event (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\display_server_windows.cpp:4459)
+[38] DisplayServerWindows::_dispatch_input_events (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\display_server_windows.cpp:4429)
+[39] Input::_parse_input_event_impl (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\input\input.cpp:979)
+[40] Input::flush_buffered_events (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\core\input\input.cpp:1262)
+[41] DisplayServerWindows::process_events (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\display_server_windows.cpp:3820)
+[42] OS_Windows::run (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\os_windows.cpp:2251)
+[43] widechar_main (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:96)
+[44] _main (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:122)
+[45] main (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:136)
+[46] WinMain (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\godot_windows.cpp:150)
+[47] __scrt_common_main_seh (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288)
+[48] ShimMainCRTStartup (C:\Users\Ryan\Executables\DEBUG_Godot_v4.5-stable_win64\platform\windows\cpu_feature_validation.c:74)
+[49] <couldn't map PC to fn name>
+-- END OF C++ BACKTRACE --
+================================================================
+GDScript backtrace (most recent call first):
+    [0] regenerate_terrain (res://1_demo/MainScene/main_scene.gd:23)
+    [1] _on_generate_button_pressed (res://1_demo/MainScene/main_scene.gd:15)
+-- END OF GDSCRIPT BACKTRACE --
+================================================================

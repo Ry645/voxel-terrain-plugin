@@ -1,8 +1,7 @@
 ## FOR TESTING ONLY
-@tool
 extends Node3D
 
-@export_tool_button("Generate") var regenerate_action:Callable = _on_generate_button_pressed
+#@export_tool_button("Generate") var regenerate_action:Callable = _on_generate_button_pressed
 @export var map_size:int = 128
 @export_range(-1.0, 1.0) var cut_off:float = -0.2
 @export var terrain_scope:float = 1.0

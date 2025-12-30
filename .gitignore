@@ -6,8 +6,10 @@ demo/.godot/
 *.tmp
 demo/addons/
 .sconsign.dblite
-*.windows.template_debug.x86_64.obj
+*.windows.template_debug.*
 *.dll
 *.exp
 *.lib
+*.pdb
 /.vscode/
+/Backup/
