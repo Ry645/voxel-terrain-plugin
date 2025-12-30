@@ -10,7 +10,6 @@ extends Node3D
 
 func _ready() -> void:
 	setWorldParamText()
-	regenerate_terrain()
 
 func _on_generate_button_pressed() -> void:
 	setWorldParamText()

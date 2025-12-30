@@ -10,23 +10,6 @@
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/classes/node.hpp>
 
-VoxelTerrain::PlayerData::PlayerData() {
-    
-}
-
-VoxelTerrain::PlayerData::~PlayerData() {
-    
-}
-
-void VoxelTerrain::PlayerData::_init() {
-    
-}
-
-void VoxelTerrain::PlayerData::set_threads(Ref<Thread> loading_thread, Ref<Thread> removal_thread) {
-	chunk_loading_thread = loading_thread;
-	chunk_removal_thread = removal_thread;
-}
-
 VoxelTerrain::VoxelTerrain() {
     
 }
@@ -45,7 +28,7 @@ void VoxelTerrain::_setup_player_data() {
 
 	// setting up players
 	for(int i = 0; i < players.size(); i++) {
-		Ref<VoxelTerrain::PlayerData> new_player_data(memnew(VoxelTerrain::PlayerData));
+		Ref<VoxelTerrainPlayerData> new_player_data(memnew(VoxelTerrainPlayerData));
         Ref<Thread> loading_thread(memnew(Thread));
         Ref<Thread> removal_thread(memnew(Thread));
 		new_player_data->set_threads(loading_thread, removal_thread);
@@ -53,13 +36,13 @@ void VoxelTerrain::_setup_player_data() {
 	}
 }
 
-Ref<VoxelTerrain::PlayerData> VoxelTerrain::_get_player_data(Variant player) {
-    return cast_to<PlayerData>(_player_data[player]);
+Ref<VoxelTerrainPlayerData> VoxelTerrain::_get_player_data(Variant player) {
+    return cast_to<VoxelTerrainPlayerData>(_player_data[player]);
 }
 
 
 void VoxelTerrain::_trigger_chunk_loading(Node3D * player) {
-    Ref<PlayerData> player_data = _get_player_data(player);
+    Ref<VoxelTerrainPlayerData> player_data = _get_player_data(player);
 	player_data->last_loading_position = player->get_global_position();
     Dictionary surrounding_chunks = Dictionary();
 	_find_surrounding_chunks(player_data->last_loading_position, _render_distance, surrounding_chunks);
@@ -208,7 +191,7 @@ bool VoxelTerrain::_sort_by_distance(Vector3 vec1, Vector3 vec2, Vector3 player_
     return vec1.distance_to(player_chunk) < vec2.distance_to(player_chunk);
 }
 
-void VoxelTerrain::_thread_generate_terrain(Ref<PlayerData> player_data) {
+void VoxelTerrain::_thread_generate_terrain(Ref<VoxelTerrainPlayerData> player_data) {
 	Vector3 current_loading_position = player_data->last_loading_position;
 	Array chunks_to_generate = player_data->chunks_to_load.keys();
 
@@ -311,7 +294,7 @@ void VoxelTerrain::stop_generation() {
 void VoxelTerrain::_exit_tree() {
 
 	// cleanup of threads, common courtesy
-	for(Ref<VoxelTerrain::PlayerData> player_data : _player_data.values()) {
+	for(Ref<VoxelTerrainPlayerData> player_data : _player_data.values()) {
 		player_data->chunk_loading_thread->wait_to_finish();
 		player_data->chunk_removal_thread->wait_to_finish();
 	}

@@ -2,6 +2,7 @@
 #define VOXEL_TERRAIN_H
 
 #include "voxel_chunk.hpp"
+#include "voxel_terrain_player_data.hpp"
 
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/variant/array.hpp>
@@ -19,35 +20,6 @@ using namespace godot;
 
 class VoxelTerrain : public Node3D {
 	GDCLASS(VoxelTerrain, Node3D);
-public:
-    class PlayerData : public RefCounted {
-        GDCLASS(PlayerData, RefCounted);
-    public:
-        // if the player leaves this area, the chunks will update to follow the player.
-        Area3D * loading_threshold;
-
-        // important so the threads can understand if their chunks to load have changed.
-        // REFACTOR NOTICE: On the surface, this member could be replaced by loading_threshold.global_position.
-        // However, last_loading_position is used by threads.
-        // Replacing it with loading_threshold.global_position is NOT thread safe.
-        // Do not repurpose last_loading_position using loading_threshold.global_position. It WILL cause an ERROR.
-        Vector3 last_loading_position;
-
-        // the chunks to load within the player's render distance.
-        Dictionary chunks_to_load = Dictionary();
-        // the chunks to remove outside the player's render distance.
-        Dictionary chunks_to_remove = Dictionary();
-        
-        Ref<Thread> chunk_loading_thread = Ref<Thread>();
-        Ref<Thread> chunk_removal_thread = Ref<Thread>();
-        
-        PlayerData();
-        ~PlayerData();
-        void _init();
-
-        void set_threads(Ref<Thread> loading_thread, Ref<Thread> removal_thread);
-    };
-
 protected:
 	int _chunk_size = 32;
 	Array _chunks = Array();
@@ -72,7 +44,7 @@ public:
 // or when terrain generation starts.
 	void _setup_player_data();
     
-    Ref<PlayerData> _get_player_data(Variant player);
+    Ref<VoxelTerrainPlayerData> _get_player_data(Variant player);
     
 	void _trigger_chunk_loading(Node3D * player);
 
@@ -111,7 +83,7 @@ public:
     bool _sort_by_distance(Vector3 vec1, Vector3 vec2, Vector3 player_chunk);
     
 // generates and loads in a chunk.
-	void _thread_generate_terrain(Ref<PlayerData> player_data);
+	void _thread_generate_terrain(Ref<VoxelTerrainPlayerData> player_data);
 // otherwise, this function performs default behavior.
 	void _generate_chunk(Vector3 chunk_position);
 // clamps between -1.0 and 1.0.

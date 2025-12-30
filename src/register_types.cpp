@@ -1,7 +1,8 @@
-#include "register_types.h"
+#include "register_types.hpp"
 
 #include "voxel_terrain.hpp"
 #include "voxel_chunk.hpp"
+#include "voxel_terrain_player_data.hpp"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -16,6 +17,7 @@ void initialize_voxel_terrain_module(ModuleInitializationLevel p_level) {
 
 	GDREGISTER_RUNTIME_CLASS(VoxelTerrain);
     GDREGISTER_RUNTIME_CLASS(VoxelChunk);
+    GDREGISTER_RUNTIME_CLASS(VoxelTerrainPlayerData);
 }
 
 void uninitialize_voxel_terrain_module(ModuleInitializationLevel p_level) {
