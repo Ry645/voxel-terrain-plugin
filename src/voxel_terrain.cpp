@@ -9,7 +9,6 @@
 #include <godot_cpp/classes/sphere_shape3d.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/classes/node.hpp>
-#include <assert.h>
 
 VoxelTerrain::VoxelTerrain() {
     
@@ -133,7 +132,7 @@ void VoxelTerrain::_convert_to_vec_chunks(Dictionary result) {
 
 void VoxelTerrain::_update_loading_threshold(Node3D * player) {
 	Area3D * loading_threshold = _get_player_data(player)->loading_threshold;
-	if(!loading_threshold) { // if loading_threshold not instantiated yet
+	if(loading_threshold) { // if loading_threshold not instantiated yet
 		// creates the threshold and connects its area_exited signal to _on_loading_threshold_exited()
 		// creation part
 		loading_threshold = memnew(Area3D);
@@ -141,7 +140,6 @@ void VoxelTerrain::_update_loading_threshold(Node3D * player) {
         Ref<SphereShape3D> sphere_shape(memnew(SphereShape3D));
 		collision_shape->set_shape(sphere_shape);
 		loading_threshold->add_child(collision_shape);
-        // UtilityFunctions::print("Collision shape name: ", collision_shape->get_name());
 
 		// connect signal
         Callable signal_callable = Callable(this, "_on_loading_threshold_exited");
@@ -157,7 +155,8 @@ void VoxelTerrain::_update_loading_threshold(Node3D * player) {
 
     // sets the radius
 	// what the f**k is this piece of sh**
-	cast_to<SphereShape3D>(*_get_player_data(player)->loading_threshold_shape)->set_radius(_render_distance * _CHUNK_ZONE_FACTOR);
+	cast_to<SphereShape3D>(*cast_to<CollisionShape3D>(loading_threshold->get_child(0))->get_shape())->set_radius(_render_distance * _CHUNK_ZONE_FACTOR);
+
 	// brings to player
 	loading_threshold->set_global_position(player->get_global_position());
 }
