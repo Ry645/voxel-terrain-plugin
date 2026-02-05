@@ -13,3 +13,4 @@ demo/addons/
 *.pdb
 /.vscode/
 /Backup/
+.vs/

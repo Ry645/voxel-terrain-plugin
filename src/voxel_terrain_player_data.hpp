@@ -13,9 +13,7 @@ class VoxelTerrainPlayerData : public RefCounted {
     
 public:
     // if the player leaves this area, the chunks will update to follow the player.
-    Area3D * loading_threshold;
-    Ref<Shape3D> loading_threshold_shape = Ref<Shape3D>();
-    
+    Area3D * loading_threshold;    
 
     // important so the threads can understand if their chunks to load have changed.
     // REFACTOR NOTICE: On the surface, this member could be replaced by loading_threshold.global_position.

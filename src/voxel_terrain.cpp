@@ -9,13 +9,14 @@
 #include <godot_cpp/classes/sphere_shape3d.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/classes/node.hpp>
+#include <assert.h>
 
 VoxelTerrain::VoxelTerrain() {
-    
+    _noise.instantiate();
 }
 
 VoxelTerrain::~VoxelTerrain() {
-    
+    _noise.unref();
 }
 
 
@@ -37,6 +38,8 @@ void VoxelTerrain::_setup_player_data() {
 }
 
 Ref<VoxelTerrainPlayerData> VoxelTerrain::_get_player_data(Variant player) {
+    Variant player_data = _player_data[player];
+	VoxelTerrainPlayerData * casted = cast_to<VoxelTerrainPlayerData>(_player_data[player]);
     return cast_to<VoxelTerrainPlayerData>(_player_data[player]);
 }
 
@@ -132,7 +135,7 @@ void VoxelTerrain::_convert_to_vec_chunks(Dictionary result) {
 
 void VoxelTerrain::_update_loading_threshold(Node3D * player) {
 	Area3D * loading_threshold = _get_player_data(player)->loading_threshold;
-	if(loading_threshold) { // if loading_threshold not instantiated yet
+	if(!loading_threshold) { // if loading_threshold not instantiated yet
 		// creates the threshold and connects its area_exited signal to _on_loading_threshold_exited()
 		// creation part
 		loading_threshold = memnew(Area3D);
@@ -150,7 +153,6 @@ void VoxelTerrain::_update_loading_threshold(Node3D * player) {
         
         // store in player_data->loading_threshold
         _get_player_data(player)->loading_threshold = loading_threshold;
-        _get_player_data(player)->loading_threshold_shape = sphere_shape;
 	}
 
     // sets the radius
